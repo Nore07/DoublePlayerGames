@@ -8,6 +8,12 @@ const Races := preload("res://lan/races.gd")
 const Timing := preload("res://lan/timing.gd")
 const Ice := preload("res://lan/ice.gd")
 const Social := preload("res://lan/social.gd")
+# 简单手势不带 op。多阶段玩法只接收自己声明的命令。
+const COMMANDS := {
+	"gomoku":["","place"], "maze":[""], "puzzle":[""], "odd":[""], "kitchen":[""],
+	"rhythm":[""], "jump":["hold","release"], "light":["tap"], "ice":[""],
+	"draw":["ink","clear","guess"], "quiz":["","next"], "chat":["","skip","next"]
+}
 
 var players: Array
 var pool: Array
@@ -64,7 +70,7 @@ func act(seat: int, action: Dictionary, expected: String, lag := 0) -> bool:
 			round_game.finish(Round.COOP, "本局提前结束")
 		else:
 			round_game.finish(1-seat, "对局认输")
-	elif not round_game.play(seat, action, clampi(lag,0,120)):
+	elif op not in COMMANDS[current()] or not round_game.play(seat, action, clampi(lag,0,120)):
 		return false
 	_settle()
 	return true

@@ -41,12 +41,22 @@ static func valid_profile(profile: Variant) -> bool:
 	if not profile is Dictionary or profile.size() != 2:
 		return false
 	var nick: Variant = profile.get("name")
-	if not nick is String or nick.strip_edges().is_empty() or nick.length() > 10:
+	return valid_text(nick,10) and _number(profile.get("icon"),15)
+
+
+static func valid_text(value: Variant, limit: int) -> bool:
+	if not value is String or value.strip_edges().is_empty() or value.length() > limit:
 		return false
-	for i in nick.length():
-		if nick.unicode_at(i) < 32 or nick.unicode_at(i) in range(0x202a,0x202f):
+	for i in value.length():
+		var code: int = value.unicode_at(i)
+		if code < 32 or (code >= 127 and code <= 159) or (code >= 0x2028 and code <= 0x202e) \
+				or (code >= 0x2066 and code <= 0x2069):
 			return false
-	return _number(profile.get("icon"),15)
+	return true
+
+
+static func _flags(values: Variant) -> bool:
+	return _array(values,2) and values[0] is bool and values[1] is bool
 
 
 static func _number(value: Variant, high := 1000000000, low := 0) -> bool:
@@ -81,7 +91,7 @@ static func valid_state(state: Variant) -> bool:
 		return false
 	if not _number(state.index,5,1) or not _number(state.starter,1) or not _number(state.number):
 		return false
-	if not _array(state.ready,2) or not _numbers(state.total,2,5) or not state.history is Array or state.history.size() > 5:
+	if not _flags(state.ready) or not _numbers(state.total,2,5) or not state.history is Array or state.history.size() > 5:
 		return false
 	if not _number(state.remaining,3000) or not _number(state.ms) or not _number(state.duration):
 		return false
@@ -90,7 +100,11 @@ static func valid_state(state: Variant) -> bool:
 			return false
 		if not _numbers(item.get("scores"),2,100000) or not item.get("summary") is String:
 			return false
-	if state.phase == "result" and state.history.is_empty():
+	if state.index != state.history.size() + (0 if state.phase == "result" else 1):
+		return false
+	if not state.party and state.index != 1:
+		return false
+	if state.phase == "result" and (state.history.is_empty() or state.history.back().game != state.game):
 		return false
 	if state.phase in ["waiting","countdown"]:
 		return true
@@ -98,6 +112,8 @@ static func valid_state(state: Variant) -> bool:
 		return false
 	var d: Dictionary = state.data
 	if not _number(d.get("step")) or not _numbers(d.get("scores"),2,100000) or d.get("lan") != true:
+		return false
+	if state.stamp != "%s/%d/%d" % [state.phase,state.number,d.step]:
 		return false
 	match state.game:
 		"gomoku":
@@ -139,7 +155,9 @@ static func valid_state(state: Variant) -> bool:
 				return d.get("answer") is String and d.get("guess") is String
 			if d.get("phase") != "play":
 				return false
-			return d.get("answer") is String if d.artist == 1 else _array(d.get("words"),6) and d.words.all(func(s): return s is String)
+			if d.artist == 1:
+				return valid_text(d.get("answer"),10)
+			return not d.has("answer") and _array(d.get("words"),6) and d.words.all(func(s): return valid_text(s,10))
 		"quiz","chat":
 			return _valid_card(d,state.game == "quiz")
 	return false
@@ -159,19 +177,25 @@ static func _valid_ice(d: Dictionary) -> bool:
 static func _valid_card(d: Dictionary, quiz: bool) -> bool:
 	if not _number(d.get("number"),5) or not d.get("prompt") is String or d.get("total") != 5:
 		return false
-	if not _array(d.get("locked"),2) or not _array(d.get("confirmed"),2):
+	if not _flags(d.get("locked")) or not _flags(d.get("confirmed")):
 		return false
 	if quiz and (not _array(d.get("choices"),2) or not d.choices.all(func(s): return s is String)):
 		return false
 	if d.get("phase") == "play":
-		return true
+		if d.has("answers") or d.has("guesses") or d.locked[1] != d.has("mine"):
+			return false
+		if not d.locked[1]:
+			return true
+		return _numbers(d.mine,2,1) if quiz else d.mine == null or valid_text(d.mine,80)
 	if d.get("phase") != "reveal" or not _array(d.get("answers"),2):
 		return false
 	if not quiz:
-		return d.answers.all(func(a): return a == null or a is String)
+		return d.answers.all(func(a): return a == null or valid_text(a,80))
 	if not _array(d.get("guesses"),2):
 		return false
 	for i in 2:
+		if (d.answers[i] == null) != (d.guesses[i] == null):
+			return false
 		if d.answers[i] != null and (not _number(d.answers[i],1) or not _number(d.guesses[i],1)):
 			return false
 	return true

@@ -140,6 +140,7 @@ func _run() -> void:
 	expect(guest.status == "ended", "房主解散")
 	guest.stop()
 	await _all_games(cat,bunny)
+	await _timeout_test(cat,bunny)
 	if errors == 0:
 		print("PASS · LAN network · ", checks, " checks · discovery, ENet, reconnect, rematch, drawing")
 	quit(1 if errors else 0)
@@ -213,3 +214,41 @@ func _all_games(cat: Dictionary, bunny: Dictionary) -> void:
 		guest.stop()
 		await pump(8)
 		host.stop()
+
+
+func _timeout_test(cat: Dictionary, bunny: Dictionary) -> void:
+	expect(host.create("draw",[],cat) == OK,"测试全量恢复")
+	guest.connect_to(Address,bunny)
+	await pump(14)
+	await _command(0,{"op":"ready"})
+	await _command(1,{"op":"ready"})
+	await _advance(3100)
+	var stroke := []
+	stroke.resize(48)
+	stroke.fill(1000)
+	for i in 400:
+		host.room.act(0,{"op":"ink","color":0,"points":stroke},host.room.stamp())
+	guest.peer.close()
+	await pump(10)
+	for attempt in 120:
+		clock_ms += 80
+		await pump(1)
+		if guest.status == "online":
+			break
+	expect(guest.status == "online" and guest.state.data.lines.size() == 400,"断线后最大画布通过 ENet 恢复")
+	guest.stop(false)
+	await pump(10)
+	clock_ms += 5700
+	await pump(2)
+	expect(host.status == "paused" and host.seconds_left() > 0, "房主保留座位")
+	var ms: int = host.room.round_game.ms
+	clock_ms += 30000
+	await pump(2)
+	expect(host.room.round_game.ms == ms, "等待重连时冻结计时")
+	clock_ms += 31000
+	await pump(2)
+	expect(host.status == "ended" and host.peer == null and host.room == null, "超时关闭房间")
+	guest.connect_to(Address,bunny)
+	clock_ms += 6800
+	await pump(2)
+	expect(guest.status == "ended" and guest.peer == null,"连接超时释放套接字")

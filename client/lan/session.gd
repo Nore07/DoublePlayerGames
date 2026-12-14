@@ -213,6 +213,10 @@ func _receive(id: int, message: Dictionary) -> void:
 		if not Wire.valid_state(message.get("state")) or not message.get("lag") is int:
 			_end("收到不兼容的房间数据")
 			return
+		if not state.is_empty() and state.phase == "play" and message.state.phase == "play" \
+				and (state.game != message.state.game or state.number != message.state.number):
+			_end("房间对局不一致，请重新加入")
+			return
 		lag = clampi(message.lag,0,120)
 		_expires = 0
 		status = "online"

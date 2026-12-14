@@ -1,5 +1,6 @@
 extends "res://lan/round.gd"
 
+const Wire := preload("res://lan/wire.gd")
 const QUESTIONS := [
 	["一起出门去哪里？","海边","山顶"], ["早餐想吃什么？","面条","面包"],
 	["周末怎么过？","看电影","去露营"], ["理想的天气？","晴空","小雨"],
@@ -108,9 +109,7 @@ func play(seat: int, action: Dictionary, _lag: int) -> bool:
 		guesses[seat] = action.guess
 	elif op != "skip":
 		var text: Variant = action.get("text")
-		if not text is String or text.length() > 80 or text.strip_edges().is_empty():
-			return false
-		if text.contains("\n") or text.contains("\r"):
+		if not Wire.valid_text(text,80):
 			return false
 		answers[seat] = text.strip_edges()
 	locked[seat] = true
