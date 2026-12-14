@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://arcade/notices.gd" id="script"]
+
+[node name="Notices" type="MarginContainer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_bottom = 20
+script = ExtResource("script")
+
+[node name="Stack" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Stack"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Done" type="Button" parent="Stack/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(78, 52)
+theme_type_variation = &"ArcadeTab"
+text = "‹ 返回"
+
+[node name="Subject" type="Label" parent="Stack/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcadeHeading"
+text = "游玩与隐私"
+vertical_alignment = 1
+
+[node name="Counter" type="Label" parent="Stack/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "1 / 7"
+vertical_alignment = 1
+
+[node name="Card" type="PanelContainer" parent="Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Stack/Card"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="Body" type="Label" parent="Stack/Card/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Stack"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PrevPage" type="Button" parent="Stack/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcadeTab"
+text = "上一页"
+
+[node name="NextPage" type="Button" parent="Stack/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+size_flags_horizontal = 3
+theme_type_variation = &"ArcadeStart"
+text = "下一页"

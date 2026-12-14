@@ -1,6 +1,7 @@
 extends Control
 
 const Schedule := preload("res://arcade/schedule.gd")
+const Notices := preload("res://ui/notices.tscn")
 const Lan := preload("res://ui/lan_lobby.tscn")
 const Preview := preload("res://ui/arcade_match.tscn")
 const Catalog := preload("res://arcade/catalog.gd")
@@ -12,6 +13,7 @@ const GOMOKU_COVER := preload("res://art/pixel/gomoku-cover.png")
 var selected_game := ""
 var preview: Control
 var lan: Control
+var notices: Control
 var groups: Array = []
 var current := 0
 var editing := -1
@@ -20,6 +22,7 @@ var picked: Array = []
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false
+	%About.pressed.connect(_about)
 	%LanTab.pressed.connect(_open_lan.bind("gomoku"))
 	details.get_node("%LanGame").pressed.connect(func(): _open_lan(selected_game))
 	party.get_node("%LanParty").pressed.connect(_open_lan.bind("party"))
@@ -63,6 +66,20 @@ func _close_preview() -> void:
 	%SafeMargins.show()
 
 
+func _about() -> void:
+	notices = Notices.instantiate()
+	add_child(notices)
+	%SafeMargins.hide()
+	notices.closed.connect(_close_about)
+
+
+func _close_about() -> void:
+	remove_child(notices)
+	notices.queue_free()
+	notices = null
+	%SafeMargins.show()
+
+
 func _open_lan(game: String) -> void:
 	if lan or preview:
 		return
@@ -83,7 +100,9 @@ func _close_lan() -> void:
 
 
 func _back(system := false) -> void:
-	if lan:
+	if notices:
+		_close_about()
+	elif lan:
 		lan.back()
 	elif preview:
 		_close_preview()

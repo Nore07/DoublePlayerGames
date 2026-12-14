@@ -2,6 +2,7 @@
 .godot/
 .import/
 export_presets.cfg
+!/client/export_presets.cfg
 export_credentials.cfg
 android/build/
 build/
@@ -23,6 +24,10 @@ outputs/
 *.key
 *.jks
 *.keystore
+*.ks
+*.pfx
+*.dpapi
+*.idsig
 *.p12
 *.sqlite*
 *.db
