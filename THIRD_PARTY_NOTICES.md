@@ -15,10 +15,10 @@
 
 ## 图像和声音
 
-[游戏图标](client/art/game-box/icon.png)、[像素图集和控件纹理](client/art/pixel)以及[运行截图](docs/screenshots)随仓库提供，用于展示游戏界面。部分插画和图集使用生成式图像工具制作，包括奖杯横幅、游戏按键、拼图、角色道具与五子棋插画。代码的 MIT 授权不单独授予这些图像的使用权。如需独立复用图片，请先确认相应授权。
+[游戏图标及 Android 自适应图层](client/art/game-box)、[像素图集和控件纹理](client/art/pixel)以及[运行截图](docs/screenshots)随仓库提供，用于展示游戏界面。部分插画和图集使用生成式图像工具制作，包括奖杯横幅、游戏按键、拼图、角色道具与五子棋插画。代码的 MIT 授权不单独授予这些图像的使用权。如需独立复用图片，请先确认相应授权。
 
 运行时的按键和节拍提示音由 [sounds.gd](client/arcade/sounds.gd) 合成，无需另装音效包。
 
-## 运行工具
+## 引擎与安装包
 
-[Godot Engine](https://godotengine.org/) 由使用者另行安装。本仓库未附带引擎二进制。自行导出和分发游戏时，请参考 [Godot 的许可说明](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html) 和[引擎许可](https://godotengine.org/license/)，并核对实际包含的字体、图片和第三方组件。
+[Godot Engine](https://godotengine.org/) 由使用者另行安装。源码仓库未附带引擎二进制。Android 测试包包含 Godot 标准导出模板。应用内「关于」可离线查看[本项目许可](client/art/MIT.txt)、两款字体的许可，以及通过 [Engine 单例](https://docs.godotengine.org/en/stable/classes/class_engine.html) 提取的引擎许可、第三方组件版权和许可全文。自行导出和分发游戏时，请参考 [Godot 的许可说明](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html) 和[引擎许可](https://godotengine.org/license/)，并核对实际包含的字体、图片和第三方组件。

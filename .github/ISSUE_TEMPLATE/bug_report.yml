@@ -1,5 +1,5 @@
 name: 缺陷报告
-description: 报告离线展示版的运行、布局或交互问题
+description: 报告 Android 安装、局域网联机、规则、布局或单机体验问题
 title: "[缺陷] "
 body:
   - type: markdown
@@ -10,8 +10,8 @@ body:
     id: environment
     attributes:
       label: 运行环境
-      description: 操作系统、Godot 完整版本、源码提交或下载日期。界面问题请附窗口尺寸。
-      placeholder: Windows 11，Godot 4.8 标准版，450 × 800
+      description: 两端系统、APK 版本或 Godot 版本及提交号。界面问题请附窗口尺寸。
+      placeholder: Android 14 与 Android 15，局域网版 0.1.0-beta.1
     validations:
       required: true
   - type: input
@@ -22,10 +22,15 @@ body:
     validations:
       required: true
   - type: textarea
+    id: network
+    attributes:
+      label: 联机环境（如适用）
+      description: 说明是手机热点还是同一 Wi-Fi、哪一端建房、能否看到房间、手动输入地址是否可用。请勿填写真实地址、网络名称或密码。
+  - type: textarea
     id: steps
     attributes:
       label: 复现步骤
-      description: 从 F5 启动开始，说明选择了什么、怎样操作、是否每次都会出现。
+      description: 从启动应用开始，分别说明双方选择了什么、怎样操作、是否每次都会出现。
     validations:
       required: true
   - type: textarea
@@ -38,6 +43,6 @@ body:
     id: observed
     attributes:
       label: 实际结果
-      description: 可以附只包含游戏窗口的截图或脱敏后的错误摘要。请移除用户名、本机路径和敏感内容。
+      description: 可以附只包含游戏窗口的截图或脱敏后的错误摘要。请移除昵称、IP、网络名称、本机路径和聊天内容。
     validations:
       required: true
