@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://art/pixel/party-cup.png" id="cup"]
+
+[node name="Party" type="VBoxContainer"]
+theme_override_constants/separation = 7
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+
+[node name="Heading" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "五局派对"
+theme_type_variation = &"ArcadeTitle"
+size_flags_horizontal = 3
+
+[node name="Tag" type="Label" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "随机抽取 5 局"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.98, 0.79, 0.47, 1)
+vertical_alignment = 1
+
+[node name="Banner" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 152)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("cup")
+texture_filter = 2
+
+[node name="Pool" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Switcher" type="HBoxContainer" parent="Pool"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Previous" type="Button" parent="Pool/Switcher"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "←"
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
+
+[node name="Inset" type="PanelContainer" parent="Pool/Switcher"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+size_flags_horizontal = 3
+
+[node name="GroupName" type="Label" parent="Pool/Switcher/Inset"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "全部快节奏"
+theme_type_variation = &"ArcadeHeading"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Next" type="Button" parent="Pool/Switcher"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "→"
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
+
+[node name="Choices" type="HBoxContainer" parent="Pool"]
+layout_mode = 2
+
+[node name="CreateGroup" type="Button" parent="Pool/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "＋ 新建游戏组"
+size_flags_horizontal = 3
+
+[node name="EditGroup" type="Button" parent="Pool/Choices"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "编辑游戏组"
+size_flags_horizontal = 3
+visible = false
+
+[node name="PoolTitle" type="Label" parent="Pool"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "8 款候选 · 随机 5 款不重复"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
+autowrap_mode = 3
+
+[node name="Preview" type="GridContainer" parent="Pool"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 6
+
+[node name="Stretch" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Scoring" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "依次体验五个片段，随时可跳到下一款。"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PreviewParty" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 58)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "预览五局派对"
+size_flags_horizontal = 3

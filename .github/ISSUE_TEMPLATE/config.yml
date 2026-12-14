@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 运行与导入帮助
+    url: https://github.com/Nore07/DoublePlayerGames/blob/main/SUPPORT.md
+    about: 查看常见问题、运行步骤和可用功能。
+  - name: 安全问题
+    url: https://github.com/Nore07/DoublePlayerGames/blob/main/SECURITY.md
+    about: 请先查看私下报告流程，不要在公开 Issue 中披露细节。

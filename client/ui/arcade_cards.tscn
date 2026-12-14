@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://arcade/cards.gd" id="script"]
+
+[node name="Cards" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+follow_focus = true
+
+[node name="Content" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="Card" type="PanelContainer" parent="Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+
+[node name="CardBody" type="VBoxContainer" parent="Scroll/Content/Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Art" type="TextureRect" parent="Scroll/Content/Card/CardBody"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 88)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+
+[node name="Prompt" type="Label" parent="Scroll/Content/Card/CardBody"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "你更喜欢哪个季节？"
+theme_type_variation = &"ArcadeHeading"
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Questions" type="VBoxContainer" parent="Scroll/Content/Card/CardBody"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MineTitle" type="Label" parent="Scroll/Content/Card/CardBody/Questions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "我的选择"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
+
+[node name="Mine" type="HBoxContainer" parent="Scroll/Content/Card/CardBody/Questions"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MineA" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Mine"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "春天"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+
+[node name="MineB" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Mine"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "秋天"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+
+[node name="GuessTitle" type="Label" parent="Scroll/Content/Card/CardBody/Questions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "猜小兔会选"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
+
+[node name="Guess" type="HBoxContainer" parent="Scroll/Content/Card/CardBody/Questions"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GuessA" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Guess"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "春天"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+
+[node name="GuessB" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Guess"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "秋天"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+
+[node name="Answer" type="LineEdit" parent="Scroll/Content/Card/CardBody"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(0, 54)
+placeholder_text = "在这里写下你的回答"
+max_length = 80
+clear_button_enabled = true
+virtual_keyboard_enabled = true
+
+[node name="Reveal" type="VBoxContainer" parent="Scroll/Content/Card/CardBody"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 12
+
+[node name="Me" type="Label" parent="Scroll/Content/Card/CardBody/Reveal"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "我的回答"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.98, 0.79, 0.47, 1)
+autowrap_mode = 3
+
+[node name="Friend" type="Label" parent="Scroll/Content/Card/CardBody/Reveal"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "小兔的回答"
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Scroll/Content"]
+layout_mode = 2
+
+[node name="Skip" type="Button" parent="Scroll/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "跳过"
+visible = false
+size_flags_horizontal = 0
+
+[node name="Submit" type="Button" parent="Scroll/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "锁定答案"
+size_flags_horizontal = 3

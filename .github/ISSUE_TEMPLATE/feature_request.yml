@@ -1,0 +1,40 @@
+name: 改进建议
+description: 对操作体验、示例代码、测试或说明文档提出建议
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本项目展示可在本地运行的 Godot 示例。请不要提供实际服务配置、私人数据或未获授权的素材。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 主要涉及的内容
+      options:
+        - 游戏盒与派对
+        - 五子棋与其他操作示例
+        - 界面与无障碍
+        - 代码与测试
+        - 文档与新手体验
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 希望解决什么问题？
+      description: 描述使用场景、目前的操作和遇到的困难。
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: 怎样改进，怎样确认有效？
+      description: 可以举一个具体操作或预期画面。涉及两位玩家时，请分别说明他们能看到什么、能做什么。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 其他方案或参考资料
+      description: 可选。请注明外部素材及代码的出处和许可。

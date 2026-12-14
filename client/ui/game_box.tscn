@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://arcade/game_grid.gd" id="grid"]
+
+[node name="GameBox" type="VBoxContainer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+
+[node name="Heading" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "游戏盒"
+theme_type_variation = &"ArcadeTitle"
+size_flags_horizontal = 3
+
+[node name="Legend" type="Label" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "闪电标记 · 快节奏"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.98, 0.79, 0.47, 1)
+vertical_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+script = ExtResource("grid")

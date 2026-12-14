@@ -1,0 +1,231 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://art/NotoSansSC.ttf" id="1_body"]
+[ext_resource type="FontFile" path="res://art/pixel/ark-pixel-12px-proportional-zh_hans.ttf" id="2_display"]
+[ext_resource type="Texture2D" path="res://art/pixel/plates.png" id="3_plates"]
+
+[sub_resource type="FontVariation" id="BodyFont"]
+base_font = ExtResource("1_body")
+variation_opentype = {
+2003265652: 480
+}
+
+[sub_resource type="FontVariation" id="ButtonFont"]
+base_font = ExtResource("1_body")
+variation_opentype = {
+2003265652: 660
+}
+
+[sub_resource type="FontVariation" id="DisplayFont"]
+base_font = ExtResource("2_display")
+fallbacks = Array[Font]([ExtResource("1_body")])
+
+[sub_resource type="StyleBoxTexture" id="Panel"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(0, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StrongPanel"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(40, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxTexture" id="Well"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(80, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Secondary"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(120, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="SecondaryHover"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(160, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="SecondaryPressed"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(200, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Primary"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(240, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="PrimaryHover"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(280, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="PrimaryPressed"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(320, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="Disabled"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(360, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="Selected"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(400, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="Focus"]
+texture = ExtResource("3_plates")
+region_rect = Rect2(440, 0, 40, 40)
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 10.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[resource]
+default_font = SubResource("BodyFont")
+default_font_size = 18
+ArcadeStart/base_type = &"Button"
+ArcadeStart/colors/font_color = Color(0.1882353, 0.1254902, 0.08235294, 1)
+ArcadeStart/colors/font_hover_color = Color(0.1882353, 0.1254902, 0.08235294, 1)
+ArcadeStart/colors/font_focus_color = Color(0.1882353, 0.1254902, 0.08235294, 1)
+ArcadeStart/colors/font_pressed_color = Color(0.1882353, 0.1254902, 0.08235294, 1)
+ArcadeStart/colors/font_hover_pressed_color = Color(0.1882353, 0.1254902, 0.08235294, 1)
+ArcadeStart/colors/font_disabled_color = Color(0.6627451, 0.7215686, 0.6666667, 1)
+ArcadeStart/fonts/font = SubResource("ButtonFont")
+ArcadeStart/styles/disabled = SubResource("Disabled")
+ArcadeStart/styles/focus = SubResource("Focus")
+ArcadeStart/styles/hover = SubResource("PrimaryHover")
+ArcadeStart/styles/normal = SubResource("Primary")
+ArcadeStart/styles/pressed = SubResource("PrimaryPressed")
+ArcadeTab/base_type = &"Button"
+ArcadeTab/colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+ArcadeTab/colors/font_hover_color = Color(0.9411765, 0.9137255, 0.8, 1)
+ArcadeTab/colors/font_focus_color = Color(0.9411765, 0.9137255, 0.8, 1)
+ArcadeTab/colors/font_pressed_color = Color(0.9411765, 0.9137255, 0.8, 1)
+ArcadeTab/colors/font_hover_pressed_color = Color(0.9411765, 0.9137255, 0.8, 1)
+ArcadeTab/colors/font_disabled_color = Color(0.6627451, 0.7215686, 0.6666667, 1)
+ArcadeTab/fonts/font = SubResource("ButtonFont")
+ArcadeTab/styles/disabled = SubResource("Disabled")
+ArcadeTab/styles/focus = SubResource("Focus")
+ArcadeTab/styles/hover = SubResource("SecondaryHover")
+ArcadeTab/styles/normal = SubResource("Secondary")
+ArcadeTab/styles/pressed = SubResource("SecondaryPressed")
+ActiveTab/base_type = &"ArcadeTab"
+ActiveTab/colors/font_disabled_color = Color(0.854902, 0.945098, 0.7098039, 1)
+ActiveTab/styles/disabled = SubResource("Selected")
+Label/colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+ArcadeTitle/base_type = &"Label"
+ArcadeTitle/colors/font_color = Color(1, 0.9058824, 0.6705882, 1)
+ArcadeTitle/fonts/font = SubResource("DisplayFont")
+ArcadeTitle/font_sizes/font_size = 36
+ArcadeHeading/base_type = &"Label"
+ArcadeHeading/colors/font_color = Color(1, 0.9058824, 0.6705882, 1)
+ArcadeHeading/fonts/font = SubResource("DisplayFont")
+ArcadeHeading/font_sizes/font_size = 24
+ArcadeCode/base_type = &"Label"
+ArcadeCode/colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+ArcadeCode/fonts/font = SubResource("DisplayFont")
+ArcadeCode/font_sizes/font_size = 36
+ArcadeTimer/base_type = &"ArcadeCode"
+ArcadeTimer/font_sizes/font_size = 24
+PanelContainer/styles/panel = SubResource("Panel")
+FeaturePanel/base_type = &"PanelContainer"
+FeaturePanel/styles/panel = SubResource("StrongPanel")
+InsetPanel/base_type = &"PanelContainer"
+InsetPanel/styles/panel = SubResource("Well")
+LineEdit/colors/caret_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+LineEdit/colors/font_color = Color(1, 0.9490196, 0.8156863, 1)
+LineEdit/colors/font_placeholder_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+LineEdit/colors/font_selected_color = Color(0.0627451, 0.1607843, 0.1411765, 1)
+LineEdit/colors/selection_color = Color(0.7411765, 0.8352941, 0.6117647, 1)
+LineEdit/styles/focus = SubResource("Focus")
+LineEdit/styles/normal = SubResource("Well")
+HBoxContainer/constants/separation = 10
+VBoxContainer/constants/separation = 12

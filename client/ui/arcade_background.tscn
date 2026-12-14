@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/plain_background.gd" id="1_wall"]
+
+[node name="ArcadeBackground" type="ColorRect" unique_id=368553073]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.067, 0.153, 0.13, 1)
+script = ExtResource("1_wall")
+arcade_wall = true
