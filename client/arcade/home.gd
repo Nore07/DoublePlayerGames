@@ -1,5 +1,6 @@
 extends Control
 
+const Schedule := preload("res://arcade/schedule.gd")
 const Preview := preload("res://ui/arcade_match.tscn")
 const Catalog := preload("res://arcade/catalog.gd")
 const GOMOKU_COVER := preload("res://art/pixel/gomoku-cover.png")
@@ -36,20 +37,7 @@ func _ready() -> void:
 
 func _preview_party() -> void:
 	var pool: Array = Catalog.FAST if current == 0 else groups[current - 1].games
-	start_preview(draw_games(pool))
-
-
-static func draw_games(pool: Array) -> Array:
-	if pool.size() < 2:
-		return []
-	var result := []
-	while result.size() < 5:
-		var bag := pool.duplicate()
-		bag.shuffle()
-		if not result.is_empty() and bag[0] == result.back():
-			bag.reverse()
-		result.append_array(bag)
-	return result.slice(0, 5)
+	start_preview(Schedule.draw_games(pool))
 
 
 func start_preview(ids: Array) -> void:
