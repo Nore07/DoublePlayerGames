@@ -31,7 +31,10 @@ func tick(ms: int) -> void:
 		%Scroll.ensure_control_visible.call_deferred(%Answer)
 
 
-func update_play(_old: Dictionary) -> void:
+func update_play(old: Dictionary) -> void:
+	if g.get("lan",false):
+		_update_pair(old)
+		return
 	var quiz := key == "quiz"
 	var reveal: bool = g.phase == "reveal"
 	%Prompt.text = g.prompt
@@ -57,11 +60,59 @@ func update_play(_old: Dictionary) -> void:
 	_enabled()
 
 
+func _update_pair(old: Dictionary) -> void:
+	var quiz := key == "quiz"
+	var reveal: bool = g.phase == "reveal"
+	var submitted: bool = g.confirmed[seat] if reveal else g.locked[seat]
+	if g.step != old.get("step"):
+		mine = -1
+		guess = -1
+		%Answer.release_focus()
+		%Answer.clear()
+		%Scroll.scroll_vertical = 0
+		if reveal:
+			cue.emit(5)
+	%Prompt.text = g.prompt
+	%GuessTitle.text = "猜好友会选"
+	%Questions.visible = quiz and not reveal
+	%Answer.visible = not quiz and not reveal
+	%Answer.editable = active and not submitted
+	%Reveal.visible = reveal
+	%Skip.visible = not quiz and not reveal and not submitted
+	%Submit.visible = true
+	var action := "锁定答案" if quiz else "提交回答"
+	if reveal:
+		action = "查看成绩" if g.number == g.total else "下一张"
+		if quiz:
+			%Me.text = _answer_line("我",seat)
+			%Friend.text = _answer_line("好友",1-seat)
+		else:
+			%Me.text = "我  ·  " + _answer(g.answers[seat])
+			%Friend.text = "好友  ·  " + _answer(g.answers[1-seat])
+	elif quiz:
+		_select_style()
+	elif submitted and g.get("mine") == null:
+		%Answer.placeholder_text = "已跳过"
+	else:
+		%Answer.placeholder_text = "在这里写下你的回答"
+	%Submit.text = "等待好友" if submitted else action
+	var subject := "一起揭晓" if reveal else ("选择并竞猜" if quiz else "说说你的想法")
+	var tip := "双方提交后，一起查看回答" if not quiz else "先选自己的答案，再猜好友的选择"
+	if reveal:
+		tip = "双方确认后继续"
+	elif submitted:
+		tip = "已提交，等待好友作答" if not quiz else "已锁定，等待好友或倒计时结束"
+	message.emit("%d / %d  ·  %s" % [g.number,g.total,subject],tip)
+	_enabled()
+
+
 func _answer(value: Variant) -> String:
 	return "跳过了" if value == null else str(value)
 
 
 func _answer_line(title: String, who: int) -> String:
+	if g.answers[who] == null:
+		return title + "未作答"
 	var other := 1 - who
 	var answer: String = g.choices[int(g.answers[who])]
 	var prediction: String = g.choices[int(g.guesses[who])]
@@ -88,11 +139,19 @@ func _select_style() -> void:
 		var selected := &"ArcadeStart"
 		a.theme_type_variation = selected if i == mine else &"ArcadeTab"
 		b.theme_type_variation = selected if i == guess else &"ArcadeTab"
-		a.disabled = not active
+		a.disabled = not active or (g.get("lan",false) and g.locked[seat])
 		b.disabled = a.disabled
 
 
 func _enabled() -> void:
+	if g.get("lan",false):
+		if g.phase == "reveal":
+			%Submit.disabled = not active or g.confirmed[seat]
+			return
+		if g.locked[seat]:
+			%Submit.disabled = true
+			%Skip.disabled = true
+			return
 	var filled: bool = mine >= 0 and guess >= 0 if key == "quiz" else not %Answer.text.strip_edges().is_empty()
 	%Submit.disabled = not active or not filled
 	%Skip.disabled = not active
@@ -101,7 +160,9 @@ func _enabled() -> void:
 func _submit() -> void:
 	if %Submit.disabled:
 		return
-	if key == "quiz":
+	if g.get("lan",false) and g.phase == "reveal":
+		_post({"op":"next"})
+	elif key == "quiz":
 		_post({"answer": mine, "guess": guess})
 	else:
 		_post({"text": %Answer.text.strip_edges()})
@@ -110,4 +171,6 @@ func _submit() -> void:
 func _post(data: Dictionary) -> void:
 	if active:
 		%Answer.release_focus()
+		%Submit.disabled = true
+		%Skip.disabled = true
 		played.emit(data)

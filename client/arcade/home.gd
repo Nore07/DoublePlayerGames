@@ -1,6 +1,7 @@
 extends Control
 
 const Schedule := preload("res://arcade/schedule.gd")
+const Lan := preload("res://ui/lan_lobby.tscn")
 const Preview := preload("res://ui/arcade_match.tscn")
 const Catalog := preload("res://arcade/catalog.gd")
 const GOMOKU_COVER := preload("res://art/pixel/gomoku-cover.png")
@@ -10,6 +11,7 @@ const GOMOKU_COVER := preload("res://art/pixel/gomoku-cover.png")
 @onready var editor := %Editor
 var selected_game := ""
 var preview: Control
+var lan: Control
 var groups: Array = []
 var current := 0
 var editing := -1
@@ -17,6 +19,10 @@ var picked: Array = []
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false
+	%LanTab.pressed.connect(_open_lan.bind("gomoku"))
+	details.get_node("%LanGame").pressed.connect(func(): _open_lan(selected_game))
+	party.get_node("%LanParty").pressed.connect(_open_lan.bind("party"))
 	%BoxTab.pressed.connect(show_tab.bind(false))
 	%PartyTab.pressed.connect(show_tab.bind(true))
 	%GameBox.get_node("%Grid").chosen.connect(show_details)
@@ -57,14 +63,46 @@ func _close_preview() -> void:
 	%SafeMargins.show()
 
 
+func _open_lan(game: String) -> void:
+	if lan or preview:
+		return
+	var pool: Array = Catalog.FAST if current == 0 else groups[current-1].games
+	var group_name: String = "全部快节奏" if current == 0 else groups[current-1].title
+	lan = Lan.instantiate()
+	add_child(lan)
+	%SafeMargins.hide()
+	lan.closed.connect(_close_lan)
+	lan.configure(game, pool, group_name)
+
+
+func _close_lan() -> void:
+	remove_child(lan)
+	lan.queue_free()
+	lan = null
+	%SafeMargins.show()
+
+
+func _back(system := false) -> void:
+	if lan:
+		lan.back()
+	elif preview:
+		_close_preview()
+	elif editor.visible:
+		show_tab(true)
+	elif details.visible or party.visible:
+		show_tab(false)
+	elif system:
+		get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and is_visible_in_tree():
+		_back(true)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if preview:
-			_close_preview()
-		elif editor.visible:
-			show_tab(true)
-		elif details.visible:
-			show_tab(false)
+	if event.is_action_pressed("ui_cancel") and is_visible_in_tree():
+		_back()
 
 
 func _valid_group(item: Variant) -> bool:
@@ -106,9 +144,10 @@ func show_details(key: String) -> void:
 	details.get_node("%Badge").texture = badge
 	details.get_node("%GameTitle").text = Catalog.title(key)
 	details.get_node("%Cover").texture = GOMOKU_COVER if gomoku else badge
-	details.get_node("%Tag").text = Catalog.tag(key)
+	details.get_node("%Tag").text = "单机 · " + Catalog.tag(key)
 	details.get_node("%Description").text = Catalog.rules(key)
 	details.get_node("%PreviewGame").text = "开始同屏对局" if gomoku else "体验操作"
+	details.get_node("%LanGame").text = "局域网联机" if key in ["chat","draw"] else "局域网对战"
 	%BoxTab.disabled = false
 	%BoxTab.theme_type_variation = &"ArcadeTab"
 

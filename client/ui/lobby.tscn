@@ -64,7 +64,7 @@ vertical_alignment = 1
 
 [node name="Edition" type="Label" parent="SafeMargins/Stack/Header"]
 layout_mode = 2
-text = "离线展示"
+text = "局域网版"
 theme_override_colors/font_color = Color(0.98, 0.79, 0.47, 1)
 theme_override_font_sizes/font_size = 16
 vertical_alignment = 1
@@ -137,4 +137,13 @@ custom_minimum_size = Vector2(0, 55)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "五局派对"
+size_flags_horizontal = 3
+
+[node name="LanTab" type="Button" parent="SafeMargins/Stack/Navigation"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "局域网"
 size_flags_horizontal = 3

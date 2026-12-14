@@ -1,0 +1,615 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://ui/arcade_background.tscn" id="wall"]
+[ext_resource type="Script" path="res://lan/lobby.gd" id="script"]
+[ext_resource type="Script" path="res://lan/banner.gd" id="banner"]
+
+[node name="LanLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Wall" parent="." instance=ExtResource("wall")]
+layout_mode = 1
+anchors_preset = 15
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Column" type="VBoxContainer" parent="Safe"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Safe/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Back" type="Button" parent="Safe/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 48)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "‹ 返回"
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 16
+
+[node name="Title" type="Label" parent="Safe/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "局域网联机"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeHeading"
+size_flags_horizontal = 3
+
+[node name="Mode" type="Label" parent="Safe/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "热点 / Wi-Fi"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.99, 0.79, 0.43, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Scroll" type="ScrollContainer" parent="Safe/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+follow_focus = true
+
+[node name="Pages" type="VBoxContainer" parent="Safe/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Setup" type="VBoxContainer" parent="Safe/Column/Scroll/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+size_flags_vertical = 3
+
+[node name="Banner" type="Control" parent="Safe/Column/Scroll/Pages/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 116)
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("banner")
+
+[node name="Intro" type="Label" parent="Safe/Column/Scroll/Pages/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "两台设备连上同一个热点或 Wi-Fi"
+vertical_alignment = 1
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.99, 0.79, 0.43, 1)
+
+[node name="HowTo" type="Label" parent="Safe/Column/Scroll/Pages/Setup"]
+layout_mode = 2
+text = "房主选游戏并建房，好友点下方查找房间。"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SelfPanel" type="PanelContainer" parent="Safe/Column/Scroll/Pages/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Profile" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Setup/SelfPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Details" type="HBoxContainer" parent="Safe/Column/Scroll/Pages/Setup/SelfPanel/Profile"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Avatar" type="Button" parent="Safe/Column/Scroll/Pages/Setup/SelfPanel/Profile/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = ""
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(68, 60)
+expand_icon = true
+icon_alignment = 1
+accessibility_name = "换一个头像"
+
+[node name="Nickname" type="LineEdit" parent="Safe/Column/Scroll/Pages/Setup/SelfPanel/Profile/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+size_flags_horizontal = 3
+clear_button_enabled = true
+placeholder_text = "你的昵称"
+max_length = 10
+
+[node name="ProfileHint" type="Label" parent="Safe/Column/Scroll/Pages/Setup/SelfPanel/Profile"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "点头像切换 · 同网玩家可见昵称和头像"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+
+[node name="PickGame" type="PanelContainer" parent="Safe/Column/Scroll/Pages/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+
+[node name="Choice" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Setup/PickGame"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Switch" type="HBoxContainer" parent="Safe/Column/Scroll/Pages/Setup/PickGame/Choice"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PrevGame" type="Button" parent="Safe/Column/Scroll/Pages/Setup/PickGame/Choice/Switch"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(54, 60)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "←"
+size_flags_horizontal = 0
+
+[node name="Icon" type="TextureRect" parent="Safe/Column/Scroll/Pages/Setup/PickGame/Choice/Switch"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(54, 58)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ChoiceTitle" type="Label" parent="Safe/Column/Scroll/Pages/Setup/PickGame/Choice/Switch"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "五子棋"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeHeading"
+horizontal_alignment = 1
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="NextGame" type="Button" parent="Safe/Column/Scroll/Pages/Setup/PickGame/Choice/Switch"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(54, 60)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "→"
+size_flags_horizontal = 0
+
+[node name="ChoiceHint" type="Label" parent="Safe/Column/Scroll/Pages/Setup/PickGame/Choice"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "黑棋先行，五子连线获胜。"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Create" type="Button" parent="Safe/Column/Scroll/Pages/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 59)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "创建房间"
+size_flags_horizontal = 3
+
+[node name="Search" type="Button" parent="Safe/Column/Scroll/Pages/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "查找好友房间"
+size_flags_horizontal = 3
+
+[node name="Browse" type="VBoxContainer" parent="Safe/Column/Scroll/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+visible = false
+
+[node name="RoomsTitle" type="Label" parent="Safe/Column/Scroll/Pages/Browse"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "附近房间"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeHeading"
+
+[node name="SearchHint" type="Label" parent="Safe/Column/Scroll/Pages/Browse"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "正在查找，请让好友先创建房间…"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+
+[node name="Rooms" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Browse"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IPPanel" type="PanelContainer" parent="Safe/Column/Scroll/Pages/Browse"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Manual" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Browse/IPPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Enter" type="Label" parent="Safe/Column/Scroll/Pages/Browse/IPPanel/Manual"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "手动加入"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeHeading"
+
+[node name="ManualHint" type="Label" parent="Safe/Column/Scroll/Pages/Browse/IPPanel/Manual"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "搜索不到时，输入房主屏幕上的局域网 IP。"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+
+[node name="Address" type="LineEdit" parent="Safe/Column/Scroll/Pages/Browse/IPPanel/Manual"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+size_flags_horizontal = 3
+clear_button_enabled = true
+placeholder_text = "输入房主 IP 地址"
+max_length = 15
+
+[node name="Connect" type="Button" parent="Safe/Column/Scroll/Pages/Browse/IPPanel/Manual"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "加入房间"
+size_flags_horizontal = 3
+
+[node name="Room" type="VBoxContainer" parent="Safe/Column/Scroll/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+visible = false
+size_flags_vertical = 3
+
+[node name="RoomIcon" type="TextureRect" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 192)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 6
+
+[node name="RoomGame" type="Label" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "五子棋"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeTitle"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "等待好友"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Pair" type="HBoxContainer" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotOne" type="PanelContainer" parent="Safe/Column/Scroll/Pages/Room/Pair"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+size_flags_horizontal = 3
+
+[node name="PersonOne" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotOne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PortraitOne" type="TextureRect" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotOne/PersonOne"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 58)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameOne" type="Label" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotOne/PersonOne"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "等待好友"
+vertical_alignment = 1
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="StateOne" type="Label" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotOne/PersonOne"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "房主"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.99, 0.79, 0.43, 1)
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="SlotTwo" type="PanelContainer" parent="Safe/Column/Scroll/Pages/Room/Pair"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+size_flags_horizontal = 3
+
+[node name="PersonTwo" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotTwo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PortraitTwo" type="TextureRect" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotTwo/PersonTwo"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 58)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameTwo" type="Label" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotTwo/PersonTwo"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "等待好友"
+vertical_alignment = 1
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="StateTwo" type="Label" parent="Safe/Column/Scroll/Pages/Room/Pair/SlotTwo/PersonTwo"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "房主"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.99, 0.79, 0.43, 1)
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="Instruction" type="Label" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "好友连入同一网络后即可加入"
+vertical_alignment = 1
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+
+[node name="HostIP" type="Label" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "房主 IP"
+vertical_alignment = 1
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.99, 0.79, 0.43, 1)
+
+[node name="Countdown" type="Label" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeCode"
+visible = false
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 62
+
+[node name="Ready" type="Button" parent="Safe/Column/Scroll/Pages/Room"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 60)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "准备"
+size_flags_horizontal = 3
+
+[node name="Result" type="VBoxContainer" parent="Safe/Column/Scroll/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+visible = false
+size_flags_vertical = 3
+
+[node name="Prize" type="TextureRect" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 102)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 3
+
+[node name="Outcome" type="Label" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "本局结束"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeTitle"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Reason" type="Label" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+vertical_alignment = 1
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+
+[node name="Points" type="Label" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+vertical_alignment = 1
+theme_type_variation = &"ArcadeHeading"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="History" type="VBoxContainer" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Confirmation" type="Label" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Again" type="Button" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 58)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "再来一局"
+size_flags_horizontal = 3
+
+[node name="Return" type="Button" parent="Safe/Column/Scroll/Pages/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "离开房间"
+size_flags_horizontal = 3
+
+[node name="Notice" type="Label" parent="Safe/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.99, 0.79, 0.43, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+visible = false
+
+[node name="Modal" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+color = Color(0.02, 0.07, 0.06, 0.9)
+
+[node name="Center" type="CenterContainer" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dialog" type="PanelContainer" parent="Modal/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+custom_minimum_size = Vector2(330, 0)
+
+[node name="Actions" type="VBoxContainer" parent="Modal/Center/Dialog"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Question" type="Label" parent="Modal/Center/Dialog/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "离开房间？"
+vertical_alignment = 1
+theme_type_variation = &"ArcadeHeading"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Detail" type="Label" parent="Modal/Center/Dialog/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.7, 1)
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Confirm" type="Button" parent="Modal/Center/Dialog/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "确认离开"
+size_flags_horizontal = 3
+
+[node name="Cancel" type="Button" parent="Modal/Center/Dialog/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 55)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "返回"
+size_flags_horizontal = 3

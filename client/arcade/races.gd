@@ -46,7 +46,11 @@ func update_play(old: Dictionary) -> void:
 					cue.emit(2 + walked.size() % 3)
 			for i in 4:
 				arrows[i].disabled = not active or not _can_move(pos + int(DIRS[i]))
-			message.emit("带小猫走到旗子处", "点相邻小路或下方方向键 · 小兔是静止路标")
+			if g.get("lan",false):
+				var avatar := "小猫" if seat == 0 else "小兔"
+				message.emit("你是%s · 先到旗子获胜" % avatar, "点相邻小路、滑动或按方向键 · 超时比剩余步数")
+			else:
+				message.emit("带小猫走到旗子处", "点相邻小路或下方方向键 · 小兔是静止路标")
 		"puzzle":
 			if not picture:
 				picture = Catalog.picture(int(g.picture))
@@ -62,12 +66,16 @@ func update_play(old: Dictionary) -> void:
 				waiting = false
 				if not old.is_empty():
 					cue.emit(5 if old.level != g.level else 0)
-			message.emit("找出唯一不同的小猫", "点错的位置会显示叉号，可以再试")
+			if g.get("lan",false):
+				var hint := "第 %d / 10 关 · 找出不同的图案" % (g.level+1) if g.level < 10 else "十关完成 · 等待好友"
+				message.emit(hint,"答对 +2 分 · 点错扣 1 分 · 最低 0 分")
+			else:
+				message.emit("找出唯一不同的小猫", "点错的位置会显示叉号，可以再试")
 		"kitchen":
 			if not old.is_empty() and old.mistakes != g.mistakes:
 				wrong_until = elapsed + 500
 				cue.emit(0)
-			elif g.filled == g.order.size():
+			elif g.filled == g.order.size() or (not old.is_empty() and g.get("lan",false) and old.served[seat] != g.served[seat]):
 				cue.emit(6)
 			_kitchen_hint()
 	if not active:
@@ -87,7 +95,8 @@ func _preview(value: bool) -> void:
 
 func _kitchen_hint() -> void:
 	var title := "放错了，这一单重来" if wrong_until > elapsed else "照订单从左到右点食材"
-	message.emit(title, "一份汉堡 · 已放入 %d / %d 份食材" % [g.filled, g.order.size()])
+	var order := "第 %d / 8 单" % (g.served[seat]+1) if g.get("lan",false) else "一份汉堡"
+	message.emit(title, "%s · 已放入 %d / %d 份食材" % [order,g.filled,g.order.size()])
 
 
 func tick(ms: int) -> void:
@@ -199,8 +208,12 @@ func _paint_maze() -> void:
 	var me := _center(int(g.positions[seat]))
 	var other := _center(int(g.positions[1 - seat]))
 	if me == other:
-		sprite(9 - seat, other + Vector2(10, -6), 36)
-		sprite(8 + seat, me + Vector2(-9, 5), 39)
+		# 双方同格时各占半格，用框标出自己的位置。
+		var offset := Vector2(12, 3) if seat == 0 else Vector2(-12, -3)
+		sprite(9 - seat, other + offset, 23)
+		sprite(8 + seat, me - offset, 25)
+		draw_rect(Rect2(me - offset - Vector2(14, 14), Vector2(28, 28)), Color("#bd5219"), false, 2)
+		return
 	else:
 		sprite(9 - seat, other, 43)
 		sprite(8 + seat, me, 47)

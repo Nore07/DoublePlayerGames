@@ -35,9 +35,12 @@ func update_play(old: Dictionary) -> void:
 	match key:
 		"light":
 			var used: bool = g.times[seat] != null
-			pads[0].disabled = not active or used
+			pads[0].disabled = not active or used or g.phase == "reveal"
 			pads[0].text = "抢跑了" if used and g.times[seat] == -1 else ("已按下" if used else "抢拍")
-			message.emit("反应速度测试", "绿灯亮起再按 · 每轮只有一次机会")
+			var test := "第 %d / 5 轮 · 抢拍灯" % g.number if g.get("lan",false) else "反应速度测试"
+			if g.get("lan",false) and g.phase == "reveal":
+				pads[0].text = "本轮结束"
+			message.emit(test, "绿灯亮起再按 · 每轮只有一次机会")
 			if g.phase == "go" and old.get("phase") != "go":
 				cue.emit(6)
 		"jump":
@@ -52,9 +55,12 @@ func update_play(old: Dictionary) -> void:
 			var done: bool = g.jumps.size() == g.total
 			pads[0].disabled = not active or done or released or launched >= 0
 			pads[0].text = "全部跳完" if done else ("松手起跳" if g.held != null or local_hold >= 0 else "按住蓄力")
-			message.emit("按住蓄力，瞄准金色中心", "金色 +2 分 · 绿色 +1 分 · 落空不得分")
+			var tip := "按住蓄力，瞄准金色中心"
+			if g.get("lan",false):
+				tip = "已跳完 · 等待好友" if done else "第 %d / 6 跳 · 按住蓄力，松手起跳" % (g.jumps.size()+1)
+			message.emit(tip, "金色 +2 分 · 绿色 +1 分 · 落空不得分")
 		"rhythm":
-			message.emit("音符碰到金线时，按下对应的键", "示例共 8 拍 · 踩准 +2 分 · 擦边 +1 分")
+			message.emit("音符碰到金线时，按下对应的键", "共 %d 拍 · 踩准 +2 分 · 擦边 +1 分" % g.notes.size())
 			if old.is_empty():
 				for i in g.notes.size():
 					if int(g.notes[i][0]) < elapsed - 100:
@@ -98,7 +104,7 @@ func _release() -> void:
 
 
 func _tap_light() -> void:
-	if active and g.times[seat] == null:
+	if active and g.phase != "reveal" and g.times[seat] == null:
 		pads[0].disabled = true
 		played.emit({"op": "tap"})
 
@@ -144,12 +150,17 @@ func _light() -> void:
 		title = "抢跑了"
 	elif g.times[seat] != null:
 		title = "%d 毫秒" % int(g.times[seat])
+	if g.get("lan",false) and g.phase == "reveal" and g.times[seat] == null:
+		title = "错过了"
 	caption(title, Vector2(200, 310), 34, CORAL if fail else (GREEN if ready else GOLD))
 	var detail := "绿灯前按下算抢跑"
 	if fail:
 		detail = "这一次按早了"
 	elif g.times[seat] != null:
 		detail = "试试能不能更快"
+	if g.get("lan",false) and g.phase == "reveal":
+		var other: Variant = g.times[1-seat]
+		detail = "好友错过了" if other == null else ("好友抢跑了" if other == -1 else "好友 %d 毫秒" % other)
 	caption(detail, Vector2(200, 363), 18)
 
 

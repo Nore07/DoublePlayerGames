@@ -6,12 +6,7 @@ const Catalog := preload("res://arcade/catalog.gd")
 const Sounds := preload("res://arcade/sounds.gd")
 const Samples := preload("res://arcade/samples.gd")
 const LocalBoard := preload("res://arcade/local_board.gd")
-const Board := preload("res://board.gd")
-const Races := preload("res://arcade/races.gd")
-const Timing := preload("res://arcade/timing.gd")
-const Ice := preload("res://arcade/ice.gd")
-const Drawing := preload("res://arcade/drawing.gd")
-const Cards := preload("res://ui/arcade_cards.tscn")
+const Fields := preload("res://arcade/fields.gd")
 
 var audio := Sounds.new()
 var games: Array
@@ -59,13 +54,7 @@ func _open() -> void:
 	%Reset.text = "重新开局" if key == "gomoku" else "重新体验"
 	%Next.visible = games.size() > 1
 	%Next.text = "结束预览" if index + 1 == games.size() else "下一款 ›"
-	match key:
-		"gomoku": field = Board.new()
-		"maze", "puzzle", "odd", "kitchen": field = Races.new()
-		"jump", "rhythm", "light": field = Timing.new()
-		"ice": field = Ice.new()
-		"draw": field = Drawing.new()
-		"quiz", "chat": field = Cards.instantiate()
+	field = Fields.build(key)
 	%Arena.add_child(field)
 	field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if key == "gomoku":

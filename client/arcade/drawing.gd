@@ -3,14 +3,65 @@ extends "res://arcade/playfield.gd"
 const INKS := [Color("#362c31"), Color("#e75140"), Color("#3674c6"), Color("#269858"), Color("#efab30")]
 var brush := 0
 var drawing := false
+var flushed_at := 0
 var points: Array = []
 var palette: Array[Button] = []
 
 
-func update_play(_old: Dictionary) -> void:
+func update_play(old: Dictionary) -> void:
+	if g.get("lan",false):
+		if not active:
+			drawing = false
+			points.clear()
+		if old.get("step") != g.step or not active:
+			_reset_actions()
+		var title := "第 %d / 4 题 · " % g.number
+		if g.phase == "reveal":
+			var status := "猜对了！" if g.guess == g.answer else ("时间到" if g.guess.is_empty() else "猜的是「%s」" % g.guess)
+			message.emit(title + status,"答案是「%s」" % g.answer)
+		elif seat == g.artist:
+			message.emit(title + "请画「%s」" % g.answer,"你是画手 · 好友能实时看到你的画")
+		else:
+			message.emit(title + "猜猜好友画了什么","只能猜一次 · 点下方词语作答")
+		return
 	if palette.is_empty():
 		_artist_actions()
 	message.emit("画笔示例 · 请画「%s」" % g.answer, "选择下方颜色，在方格纸上拖动绘画")
+
+
+func _reset_actions() -> void:
+	drawing = false
+	points.clear()
+	palette.clear()
+	flushed_at = 0
+	for child in controls.get_children():
+		controls.remove_child(child)
+		child.queue_free()
+	if g.phase == "reveal":
+		cue.emit(6 if g.guess == g.answer else 1)
+	elif g.artist == seat:
+		_artist_actions()
+	else:
+		for y in 2:
+			var line := row()
+			for x in 3:
+				var i := y*3+x
+				button(line, g.words[i], false, 54).pressed.connect(_guess.bind(i))
+
+
+func _guess(index: int) -> void:
+	if active and g.phase == "play" and seat != g.artist:
+		for line in controls.get_children():
+			for item in line.get_children():
+				item.disabled = true
+		played.emit({"op":"guess","index":index})
+
+
+func tick(ms: int) -> void:
+	super.tick(ms)
+	if active and drawing and g.get("lan",false) and ms - flushed_at >= 80:
+		_flush(true)
+		flushed_at = ms
 
 
 func _artist_actions() -> void:
@@ -36,7 +87,7 @@ func _choose_brush(index: int) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if not active:
+	if not active or (g.get("lan",false) and (g.artist != seat or g.phase != "play")):
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
@@ -73,8 +124,9 @@ func _flush(more: bool) -> void:
 		points.clear()
 		drawing = false
 		return
-	played.emit({"op": "ink", "color": brush, "points": points})
+	var segment := points
 	points = [points[-2], points[-1]] if more else []
+	played.emit({"op": "ink", "color": brush, "points": segment})
 
 
 func _stroke(color: int, line: Array, start: int) -> void:
