@@ -108,7 +108,7 @@ visible = false
 [node name="PoolTitle" type="Label" parent="Pool"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "8 款候选 · 随机 5 款不重复"
+text = "21 款候选 · 随机 5 款不重复"
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
 autowrap_mode = 3
@@ -127,31 +127,32 @@ size_flags_vertical = 3
 [node name="Scoring" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-text = "联机时胜一局积 1 分，平局、合作和聊天不加分。"
+text = "胜一局积 1 分，平局不加分。总分高者获胜。"
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Launch" type="HBoxContainer" parent="."]
+[node name="PartyActions" type="HBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="PreviewParty" type="Button" parent="Launch"]
+[node name="PreviewParty" type="Button" parent="PartyActions"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 58)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "单机预览"
+size_flags_stretch_ratio = 0.63
 size_flags_horizontal = 3
 
-[node name="LanParty" type="Button" parent="Launch"]
+[node name="CreateParty" type="Button" parent="PartyActions"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 58)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeStart"
-text = "联机派对"
+text = "创建局域网派对"
 size_flags_horizontal = 3

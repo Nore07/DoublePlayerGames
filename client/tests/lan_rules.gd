@@ -1,201 +1,203 @@
 extends SceneTree
-
-const Catalog := preload("res://arcade/catalog.gd")
-var Room
-var errors := 0
-var checks := 0
-
-
-func expect(condition: bool, message: String) -> void:
-	checks += 1
-	if not condition:
-		errors += 1
-		printerr("FAIL: ", message)
+# Run in a fresh headless process. A failed assertion must never count as a passing run.
+const Room = preload("res://lan/room.gd")
+const Catalog = preload("res://arcade/catalog.gd")
+const Wire = preload("res://lan/wire.gd")
+const ONE := {"name":"栗子猫", "icon":0}
+const TWO := {"name":"栗子猫", "icon":1}
 
 
 func _initialize() -> void:
-	Room = load("res://lan/room.gd")
-	if Room == null or not Room.can_instantiate():
-		quit(1)
-		return
-	seed(42)
-	for id in Catalog.GAMES:
-		var room = open(id)
-		expect(room.view(1).game == id, id + " 双方开局")
-		expect(not send(room, 1, {"op":"bogus"}), id + " 未知操作")
-		expect(not send(room, 0, {"index":-10}), id + " 索引越界")
-		expect(not room.act(0, {"op":"resign"}, "stale"), id + " 过期操作")
-		expect(send(room, 0, {"op":"resign"}), id + " 提前结束")
-		expect(room.phase == "result", id + " 结算")
-		expect(not send(room, 1, {"op":"resign"}), id + " 禁止重复结算")
-		restart(room)
-		expect(room.history.is_empty() and room.total == [0,0] and room.starter == 1, id + " 重开")
-	_board()
-	_races()
-	_clocks()
-	_social()
-	_party()
-	if not errors:
-		print("PASS · LAN rules · ", checks, " checks across ", Catalog.GAMES.size(), " games")
-	quit(1 if errors else 0)
+	seed(1769)
+	var subset := OS.get_cmdline_user_args()
+	var keys = Catalog.GAMES.keys() if subset.is_empty() else Array(subset)
+	for key in keys:
+		_check_game(key)
+	if "locks" in keys:
+		_party()
+	if "fruit" in keys and "blocks" in keys:
+		_duels()
+	_gomoku()
+	_hidden()
+	_broken_views()
+	print("PASS: LAN ", keys.size(), " games, timeout, replay, party, offers and private views")
+	quit()
 
 
-func send(room, seat: int, command: Dictionary) -> bool:
-	return room.act(seat, command, room.stamp())
-
-
-func open(id: String, pool := []):
-	var room = Room.new(id, pool, {"name":"小猫","icon":8})
-	expect(not send(room,0,{"op":"ready"}), "单人不能开始")
-	room.join({"name":"小兔","icon":9})
-	restart(room)
+func _create(key, pool := []):
+	var room = Room.new(key, pool, ONE, "fast")
+	assert(not room.act(0, {"type":"ready","round_id":1}))
+	room.join(TWO)
 	return room
 
 
-func restart(room) -> void:
-	expect(send(room,1,{"op":"ready"}), "好友准备")
-	expect(not send(room,1,{"op":"ready"}), "准备幂等")
-	expect(send(room,0,{"op":"ready"}), "房主准备")
-	expect(room.phase == "countdown", "三秒倒计时")
-	room.tick(3000)
-	expect(room.phase == "play", "倒计时结束")
+func _begin(room) -> void:
+	var ready := {"type":"ready", "round_id":room.round_id}
+	assert(room.act(0, ready))
+	assert(not room.act(0, ready))
+	assert(room.act(1, ready))
+	if room.current() != "gomoku":
+		assert(room.countdown and not room.tick(2999))
+		assert(room.tick(1) and not room.countdown)
 
 
-func _board() -> void:
-	var room = open("gomoku")
-	expect(not send(room,1,{"row":7,"col":7}), "白棋不得先行")
-	for i in 9:
-		var move := {"row":7+i%2,"col":4+i/2}
-		expect(send(room,i%2,move), "有效落子")
-		expect(not send(room,1-i%2,move), "已占交点")
-	expect(room.history[0].winner == 0, "黑胜")
-	restart(room)
-	expect(room.view(0).data.grid[7][7] == 0, "重开后棋盘归零")
-	expect(send(room,1,{"row":0,"col":0}), "重开换先")
-
-
-func _races() -> void:
-	var room = open("maze")
-	var links: Array = room.view(0).data.links
-	var path = [0]
-	var visited = {0:true}
-	while path.back() != 48:
-		var next := -1
-		for cell in links[path.back()]:
-			if not visited.has(cell):
-				next = cell
+func _check_game(key) -> void:
+	var room = _create(key)
+	_begin(room)
+	var first: Dictionary = room.view(1)
+	assert(first.players == [ONE.name,TWO.name] and first.avatars == ["tabby","bunny"])
+	assert(first.game_id == key and first.started and not first.finished)
+	assert(Wire.valid_state(Wire.decode(Wire.encode(first),Wire.MAX_STATE)), key)
+	var invalid := first.duplicate(true)
+	if key != "gomoku":
+		var detail_keys: Array = invalid.mini.keys()
+		for field in ["phase","scores","step","duration_ms"]:
+			detail_keys.erase(field)
+		for field in detail_keys:
+			invalid.mini.erase(field)
+		assert(not Wire.valid_state(invalid), "missing fields for " + key)
+	assert(not room.act(0, {"type":"resign","round_id":0}))
+	if key != "gomoku":
+		assert(not room.act(1, {"type":"play","round_id":1,"step":first.mini.step,"seq":0}))
+		assert(not room.act(0, {"type":"play","round_id":1,"step":-2,"seq":1}))
+	if key == "chat":
+		assert(room.act(0, {"type":"resign","round_id":1}))
+	else:
+		for _i in 350:
+			if room.game.finished:
 				break
-		if next < 0:
-			path.pop_back()
-		else:
-			path.append(next)
-			visited[next] = true
-	for cell in path.slice(1):
-		expect(send(room,1,{"index":cell}), "沿迷宫路径前进")
-	expect(room.history[0].winner == 1, "迷宫到旗")
-	room = open("puzzle")
-	var start: Array = room.view(0).data.tiles.duplicate()
-	expect(start == room.view(1).data.tiles and start != range(9), "相同打乱的拼图")
-	for i in 9:
-		var pos: int = room.view(0).data.tiles.find(i)
-		if pos != i:
-			expect(send(room,0,{"a":i,"b":pos}), "交换图块")
-	expect(room.history[0].winner == 0, "拼图完成")
-	room = open("kitchen")
-	for order in 8:
-		for item in room.view(1).data.order.duplicate():
-			expect(send(room,1,{"index":item}), "完成食材")
-	expect(room.history[0].winner == 1, "厨房八单")
-	room = open("odd")
-	for i in 10:
-		for seat in 2:
-			var target: int = room.view(seat).data.odd
-			if i == 2 and seat == 1:
-				var wrong := {"index":(target+1)%16}
-				expect(send(room,seat,wrong) and not send(room,seat,wrong), "找茬禁止重复扣分")
-			expect(send(room,seat,{"index":target}), "找到目标")
-	expect(room.history[0].winner == 0, "找茬积分")
-	for id in ["odd","puzzle","maze","kitchen"]:
-		room = open(id)
-		room.tick(50000)
-		expect(room.history[0].winner == -1, id + " 超时平局")
-
-
-func _clocks() -> void:
-	var room = open("rhythm")
-	expect(not send(room,1,{"lane":1}), "节拍不可提前")
-	room.tick(1800)
-	var hit := {"lane":room.view(1).data.notes[0][1]}
-	expect(send(room,1,hit) and not send(room,1,hit), "正中一次")
-	room.tick(20000)
-	expect(room.history[0].winner == 1, "节拍得分")
-	room = open("jump")
-	expect(not send(room,0,{"op":"release"}), "未蓄力")
-	for i in 6:
-		for seat in 2:
-			expect(send(room,seat,{"op":"hold"}), "蓄力")
-		room.tick(room.view(0).data.target)
-		expect(send(room,0,{"op":"release"}), "蓄力命中")
-		room.tick(240)
-		expect(send(room,1,{"op":"release"}), "蓄力过头")
-		room.tick(600)
-	expect(room.history[0].winner == 0, "跳跳六轮")
-	room = open("light")
-	for i in 5:
-		expect(send(room,0,{"op":"tap"}), "抢跑")
-		while room.view(1).data.phase == "wait":
-			room.tick(100)
-		expect(send(room,1,{"op":"tap"}), "绿灯")
-		room.tick(1600)
-	expect(room.history[0].winner == 1, "抢拍五轮")
-	room = open("ice")
-	for i in 6:
-		expect(not send(room,1-i%2,{"dx":0,"dy":-860}), "错误发球方")
-		expect(send(room,i%2,{"dx":0,"dy":-860}), "轮流发球")
-		expect(room.view(0).data.frames.size() > 1, "轨迹回放")
-		room.tick(3000)
-	expect(room.history.size() == 1, "冰球结算")
-
-
-func _social() -> void:
-	for id in ["quiz","chat"]:
-		var room = open(id)
-		for i in 5:
-			var quiz: bool = id == "quiz"
-			var a := {"answer":0,"guess":1} if quiz else {"text":"待揭晓"}
-			var b := {"answer":1,"guess":1} if quiz else {"op":"skip"}
-			expect(send(room,0,a) and not send(room,0,a), "提交后锁定")
-			var remote: Dictionary = room.view(1).data
-			expect(not remote.has("answers") and not str(remote).contains("待揭晓"), "未揭晓时保密")
-			expect(send(room,1,b), "第二人提交")
-			expect(room.view(0).data.has("answers"), "一起揭晓")
-			for seat in 2:
-				expect(send(room,seat,{"op":"next"}), "翻页确认")
-		expect(room.history[0].winner == (0 if id == "quiz" else 2), "卡片结算")
-	var room = open("draw")
-	for i in 4:
-		var painter := i % 2
-		var clue: String = room.view(painter).data.answer
-		var other: Dictionary = room.view(1-painter).data
-		expect(not other.has("answer") and other.words.has(clue), "猜手无答案")
-		var ink := {"op":"ink","color":2,"points":[100,100,350,700]}
-		expect(not send(room,1-painter,ink) and send(room,painter,ink), "画手权限")
-		expect(room.view(1-painter).data.lines.size() == 1, "笔画同步")
-		expect(send(room,1-painter,{"op":"guess","index":other.words.find(clue)}), "猜中")
-		room.tick(2200)
-	expect(room.history[0].winner == 2 and room.history[0].scores[0] == 4, "合作成绩")
+			assert(room.tick(90000), key)
+			assert(Wire.valid_state(Wire.decode(Wire.encode(room.view(1)),Wire.MAX_STATE)), key)
+	assert(room.game.finished, key)
+	var end: Dictionary = room.view(1)
+	assert(end.finished and (end.winner == null or key not in Catalog.SHARED))
+	assert(not room.act(1, {"type":"resign","round_id":1}))
+	_begin(room)
+	assert(room.round_id == 2 and not room.game.finished and room.view(1).last_seq == 0)
+	assert(not room.act(0, {"type":"resign","round_id":1}))
 
 
 func _party() -> void:
-	var room = open("party", ["gomoku","maze"])
-	var previous := ""
+	var room = _create("party", ["locks","maze"])
 	for i in 5:
-		var id: String = room.view(0).game
-		expect(id != previous and id in ["gomoku","maze"], "自选补抽不重复")
-		previous = id
-		send(room,i%2,{"op":"resign"})
-		if i < 4:
-			restart(room)
-	expect(room.total == [2,3] and room.history.size() == 5, "五局积分")
-	restart(room)
-	expect(room.total == [0,0] and room.history.is_empty(), "派对重新抽取并清空")
+		_begin(room)
+		var info: Dictionary = room.view(0)
+		assert(info.series.total == 5 and info.series.index == i+1)
+		assert(info.series.history.size() == i)
+		if i:
+			assert(info.series.history[-1].game_id != info.game_id)
+		assert(room.act(0, {"type":"resign","round_id":i+1}))
+	assert(room.view(0).series.done and room.view(0).series.winner == 1)
+	_begin(room)
+	assert(room.view(0).series.history.is_empty() and room.view(0).series.scores == [0,0])
+
+
+func _gomoku() -> void:
+	var room = _create("gomoku")
+	_begin(room)
+	var v: int = room.version
+	var move := {"type":"move","row":4,"col":2,"version":v,"round_id":1}
+	assert(not room.act(1,move) and room.act(0,move) and not room.act(0,move))
+	for kind in ["undo","draw"]:
+		assert(room.act(0,{"type":"offer","offer":kind,"round_id":1,"version":room.version}))
+		assert(room.act(1,{"type":"answer","accept":true,"round_id":1,"version":room.version}))
+		assert(room.view(0).board[4][2] == 0)
+	assert(room.game.finished and room.view(1).end_reason == "agreement")
+	_begin(room)
+	assert(room.view(0).turn == 1)
+	for i in 4:
+		assert(room.tick(5000))
+	assert(room.game.finished and room.view(0).winner == 0)
+
+
+func _duels() -> void:
+	var room = _create("blocks")
+	_begin(room)
+	var g = room.game
+	assert(g.kinds[0]==g.kinds[1])
+	for i in 2:
+		assert(g.boards[i].size()==200)
+		g.forms[i] = g.FORMS[1]
+		g.kinds[i] = 1
+		g.origins[i] = Vector2i(0,0)
+	for x in range(4,10):
+		g.boards[0][190+x] = 1
+	assert(g.act(0,{"op":"drop","revision":0},0))
+	assert(g.raised == [0,1] and g.sent == [1,0] and g.scores==[1,0])
+	assert(not g.act(0,{"op":"drop","revision":0},0))
+	for x in range(4,10):
+		g.boards[1][180+x] = 1
+	assert(g.act(1,{"op":"drop","revision":0},0))
+	assert(g.raised==[0,0] and g.cancelled==[0,1] and g.sent[1]==0 and g.kinds[0]==g.kinds[1])
+	assert(g.boards[1].count(0)==200)
+	room = _create("fruit")
+	_begin(room)
+	g = room.game
+	assert(g.boards[0]==g.boards[1])
+	var pair: Array = g._moves(g.boards[0],[])[0]
+	var swap := {"a":pair[0],"b":pair[1],"revision":0}
+	assert(g.act(0,swap,0) and not g.act(0,swap,0))
+	g.ice[1].clear()
+	assert(g.act(1,swap,0) and g.boards[0]==g.boards[1])
+	for i in 30:
+		var s := i%2
+		g._freeze(s,5,true)
+		var choices: Array = g._moves(g.boards[s],g.ice[s])
+		assert(not choices.is_empty())
+		assert(g.act(s,{"a":choices[0][0],"b":choices[0][1],"revision":g.revisions[s]},0))
+	room = _create("maze")
+	_begin(room)
+	assert(room.game.distance.min() >= 0 and room.game.distance[0] >= 34 and room.game.distance[0] <= 52)
+	assert(room.game.links[0].size() == 2 and room.game.links[168].size() == 2)
+
+
+func _hidden() -> void:
+	var room = _create("draw")
+	_begin(room)
+	assert(room.view(0).mini.has("answer") and not room.view(1).mini.has("answer"))
+	room = _create("quiz")
+	_begin(room)
+	var action := {"type":"play","seq":1,"round_id":1,"step":room.view(0).mini.step,"answer":1,"guess":0}
+	assert(room.act(0,action) and not room.act(0,action))
+	assert(room.view(0).mini.mine == [1,0])
+	assert(not room.view(1).mini.has("mine") and not room.view(1).mini.has("answers"))
+
+
+func _broken_views() -> void:
+	for key in ["bomb", "cake", "snake", "digits", "memory", "locks", "draw", "jump", "rhythm"]:
+		var room = _create(key)
+		_begin(room)
+		var s: Dictionary = room.view(1)
+		s.mini.phase = "unknown"
+		assert(not Wire.valid_state(s), "invalid phase for "+key)
+	var bomb = _create("bomb")
+	_begin(bomb)
+	var s: Dictionary = bomb.view(1)
+	s.finished = true
+	s.winner = 0
+	s.end_reason = "hit"
+	assert(not Wire.valid_state(s),"result must contain the revealed number")
+	s.mini.secret = 10
+	assert(Wire.valid_state(s))
+	var cake = _create("cake")
+	_begin(cake)
+	s = cake.view(1)
+	s.mini.phase = "taste"
+	assert(not Wire.valid_state(s),"no bite to display")
+	var snake = _create("snake")
+	_begin(snake)
+	s = snake.view(1)
+	s.finished = true
+	s.end_reason = "collision"
+	s.winner = 0
+	assert(not Wire.valid_state(s),"missing collision cause")
+	var maze = _create("maze")
+	_begin(maze)
+	s = maze.view(1)
+	s.mini.links[0]=[1,58]
+	assert(not Wire.valid_state(s),"invalid non-adjacent maze move")
+	var quiz = _create("quiz")
+	_begin(quiz)
+	s = quiz.view(1)
+	s.mini.locked[1]=true
+	assert(not Wire.valid_state(s),"missing local sealed choice")

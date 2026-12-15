@@ -1,0 +1,216 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://ui/arcade_background.tscn" id="bg"]
+[ext_resource type="Script" path="res://arcade/profile.gd" id="script"]
+[ext_resource type="Script" path="res://arcade/portrait.gd" id="portrait"]
+
+[node name="GuestProfile" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" parent="." instance=ExtResource("bg")]
+layout_mode = 1
+anchors_preset = 15
+
+[node name="SafeMargins" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Stack" type="VBoxContainer" parent="SafeMargins"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="SafeMargins/Stack"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="SafeMargins/Stack/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "‹ 返回"
+
+[node name="Heading" type="Label" parent="SafeMargins/Stack/Header"]
+layout_mode = 2
+text = "我的资料"
+theme_type_variation = &"ArcadeHeading"
+size_flags_horizontal = 3
+
+[node name="Rename" type="Button" parent="SafeMargins/Stack/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0,50)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "改昵称"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeMargins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="SafeMargins/Stack/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Profile" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.8
+
+[node name="Info" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Profile"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Portrait" type="Control" parent="SafeMargins/Stack/Scroll/Content/Profile/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(104, 104)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("portrait")
+
+[node name="Identity" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Profile/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Role" type="Label" parent="SafeMargins/Stack/Scroll/Content/Profile/Info/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "游客 · 仅本机"
+theme_override_colors/font_color = Color(1, 0.79, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Nickname" type="Label" parent="SafeMargins/Stack/Scroll/Content/Profile/Info/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "玩家昵称"
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="Collection" type="Label" parent="SafeMargins/Stack/Scroll/Content/Profile/Info/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "已玩 0 / 30 款"
+theme_override_colors/font_color = Color(0.73, 0.85, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="Stamps" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Profile/Info/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="AvatarBar" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="SafeMargins/Stack/Scroll/Content/AvatarBar"]
+layout_mode = 2
+text = "更换头像"
+theme_type_variation = &"ArcadeHeading"
+size_flags_horizontal = 3
+
+[node name="ChoiceName" type="Label" parent="SafeMargins/Stack/Scroll/Content/AvatarBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "橘子猫"
+theme_override_colors/font_color = Color(1, 0.79, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="AvatarGrid" type="GridContainer" parent="SafeMargins/Stack/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.24
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="RecentsBar" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content"]
+layout_mode = 2
+
+[node name="RecentTitle" type="Label" parent="SafeMargins/Stack/Scroll/Content/RecentsBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "最近游玩"
+theme_type_variation = &"ArcadeHeading"
+size_flags_horizontal = 3
+
+[node name="Hint" type="Label" parent="SafeMargins/Stack/Scroll/Content/RecentsBar"]
+layout_mode = 2
+text = "点图标查看玩法"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.73, 0.85, 0.66, 1)
+
+[node name="Recent" type="GridContainer" parent="SafeMargins/Stack/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+columns = 4
+
+[node name="VersionPanel" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Row" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/VersionPanel"]
+layout_mode = 2
+
+[node name="Version" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/VersionPanel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="VersionName" type="Label" parent="SafeMargins/Stack/Scroll/Content/VersionPanel/Row/Version"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "当前版本"
+
+[node name="StorageHint" type="Label" parent="SafeMargins/Stack/Scroll/Content/VersionPanel/Row/Version"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "资料只保存在这台设备"
+theme_override_colors/font_color = Color(0.73, 0.85, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="About" type="Button" parent="SafeMargins/Stack/Scroll/Content/VersionPanel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 50)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "关于与许可"
+
+[node name="Notice" type="Label" parent="SafeMargins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+visible = false
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.79, 0.45, 1)
+autowrap_mode = 3

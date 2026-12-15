@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你关注双人游乐桌。这里维护 Godot 局域网双人游戏、单机操作示例与 Android 测试包配置。欢迎修正缺陷、改进交互和无障碍体验、补充测试或完善文档。参与讨论和提交改动时请遵守[行为准则](CODE_OF_CONDUCT.md)。
+感谢你关注双人游乐桌。这里维护 30 款游戏的游客、局域网、同屏与单机源码，以及局域网版的 Android 导出配置。欢迎修正缺陷、改进交互和无障碍体验、补充测试或完善文档。参与讨论和提交改动时请遵守[行为准则](CODE_OF_CONDUCT.md)。
 
 ## 提出问题或建议
 
@@ -15,7 +15,9 @@
 ```sh
 godot --headless --path client --import
 godot --headless --path client --script res://tests/board.gd
-godot --headless --path client --script res://tests/showcase.gd
+godot --headless --path client --script res://tests/catalog.gd
+godot --headless --path client --script res://tests/guest.gd
+godot --headless --path client --script res://tests/practice.gd
 godot --headless --path client --script res://tests/lan_rules.gd
 godot --headless --path client --script res://tests/lan_validation.gd
 godot --headless --path client --script res://tests/lan_network.gd

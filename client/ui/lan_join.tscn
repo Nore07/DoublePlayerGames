@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://lan/join.gd" id="script"]
+[ext_resource type="Texture2D" path="res://art/game-box/icon.png" id="box"]
+
+[node name="LanJoin" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("theme")
+color = Color(0.016, 0.067, 0.055, 0.79)
+script = ExtResource("script")
+
+[node name="Center" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(362, 0)
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+
+[node name="Stack" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Heading" type="HBoxContainer" parent="Center/Card/Stack"]
+layout_mode = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Center/Card/Stack/Heading"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("box")
+
+[node name="Title" type="Label" parent="Center/Card/Stack/Heading"]
+layout_mode = 2
+theme_type_variation = &"ArcadeHeading"
+text = "查找局域网房间"
+
+[node name="Description" type="Label" parent="Center/Card/Stack"]
+layout_mode = 2
+unique_name_in_owner = true
+text = "请连同一 Wi-Fi 或手机热点"
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+
+[node name="Rooms" type="VBoxContainer" parent="Center/Card/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Searching" type="Label" parent="Center/Card/Stack/Rooms"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 66)
+text = "正在搜索附近的房间…"
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.70,0.88,0.70,1)
+theme_override_font_sizes/font_size = 17
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Card/Stack/Rooms"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="List" type="VBoxContainer" parent="Center/Card/Stack/Rooms/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Manual" type="Label" parent="Center/Card/Stack/Rooms"]
+layout_mode = 2
+text = "也可以输入房主 IP"
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="RoomCode" type="LineEdit" parent="Center/Card/Stack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+alignment = 1
+max_length = 24
+placeholder_text = "例如 192.168.1.8"
+clear_button_enabled = true
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+accessibility_name = "房主所在局域网的 IPv4 地址"
+
+[node name="Feedback" type="Label" parent="Center/Card/Stack"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.68, 0.52, 1)
+
+[node name="Actions" type="HBoxContainer" parent="Center/Card/Stack"]
+layout_mode = 2
+
+[node name="Cancel" type="Button" parent="Center/Card/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 55)
+layout_mode = 2
+theme_type_variation = &"ArcadeTab"
+mouse_default_cursor_shape = 2
+text = "取消"
+
+[node name="Join" type="Button" parent="Center/Card/Stack/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 55)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+disabled = true
+text = "加入房间"

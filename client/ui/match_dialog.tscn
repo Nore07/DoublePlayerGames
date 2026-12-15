@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="1_4smuy"]
+
+[node name="MatchDialog" type="ColorRect" unique_id=1281332234]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_4smuy")
+color = Color(0.03921569, 0.09019608, 0.08235294, 0.854902)
+
+[node name="DialogCenter" type="CenterContainer" parent="." unique_id=758166172]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DialogCard" type="PanelContainer" parent="DialogCenter" unique_id=1746872163]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+
+[node name="Fields" type="VBoxContainer" parent="DialogCenter/DialogCard" unique_id=618944929]
+layout_mode = 2
+
+[node name="DialogTitle" type="Label" parent="DialogCenter/DialogCard/Fields" unique_id=1505128717]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcadeHeading"
+text = "对方请求悔棋"
+autowrap_mode = 3
+
+[node name="Message" type="Label" parent="DialogCenter/DialogCard/Fields" unique_id=1622693773]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "同意后撤回对方最后一手。"
+autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="DialogCenter/DialogCard/Fields" unique_id=475048028]
+layout_mode = 2
+
+[node name="Cancel" type="Button" parent="DialogCenter/DialogCard/Fields/Actions" unique_id=992163029]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "拒绝"
+
+[node name="Confirm" type="Button" parent="DialogCenter/DialogCard/Fields/Actions" unique_id=1476443044]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "同意"
+
+[node name="Timer" type="Label" parent="DialogCenter/DialogCard/Fields" unique_id=1945502223]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 14
+text = "10 秒后自动拒绝"
+autowrap_mode = 3

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://arcade/game_grid.gd" id="grid"]
 
 [node name="Editor" type="VBoxContainer"]
+theme_override_constants/separation = 6
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,7 +53,7 @@ clear_button_enabled = true
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-columns = 3
+columns = 5
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 4
 script = ExtResource("grid")
@@ -61,7 +62,7 @@ picker = true
 [node name="Hint" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-text = "至少选 2 款。本次运行期间保留游戏组。"
+text = "至少选 2 款。合作和聊天不计胜负。"
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
 autowrap_mode = 3

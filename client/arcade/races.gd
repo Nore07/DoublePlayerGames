@@ -1,32 +1,19 @@
 extends "res://arcade/playfield.gd"
 
-const DIRS := [-1, -7, 7, 1]
-const ARROWS := ["←", "↑", "↓", "→"]
 const ODD_ITEMS := [8, 9, 6, 7, 4, 13, 14, 15, 12, 1, 3, 5]
 const FOODS := ["面包", "生菜", "番茄", "芝士", "肉饼", "煎蛋"]
-const PATH := Color("#e8c48a")
-var arrows: Array[Button] = []
 var selected := -1
 var preview := false
 var picture: AtlasTexture
 var preview_button: Button
 var waiting := false
-var pressed_at := Vector2.ZERO
-var walked := [0]
 var wrong_until := 0
 var touched := -1
 var touch_until := 0
 
 
 func setup() -> void:
-	if key == "maze":
-		var keys := row()
-		for i in 4:
-			var btn := button(keys, ARROWS[i], false, 66)
-			btn.add_theme_font_size_override("font_size", 30)
-			btn.pressed.connect(_direction.bind(DIRS[i]))
-			arrows.append(btn)
-	elif key == "puzzle":
+	if key == "puzzle":
 		preview_button = button(row(), "按住查看原图")
 		preview_button.button_down.connect(_preview.bind(true))
 		preview_button.button_up.connect(_preview.bind(false))
@@ -34,23 +21,6 @@ func setup() -> void:
 
 func update_play(old: Dictionary) -> void:
 	match key:
-		"maze":
-			var pos := int(g.positions[seat])
-			if old.is_empty() or int(old.positions[seat]) != pos:
-				if pos in walked:
-					walked.resize(walked.find(pos) + 1)
-				else:
-					walked.append(pos)
-				waiting = false
-				if not old.is_empty():
-					cue.emit(2 + walked.size() % 3)
-			for i in 4:
-				arrows[i].disabled = not active or not _can_move(pos + int(DIRS[i]))
-			if g.get("lan",false):
-				var avatar := "小猫" if seat == 0 else "小兔"
-				message.emit("你是%s · 先到旗子获胜" % avatar, "点相邻小路、滑动或按方向键 · 超时比剩余步数")
-			else:
-				message.emit("带小猫走到旗子处", "点相邻小路或下方方向键 · 小兔是静止路标")
 		"puzzle":
 			if not picture:
 				picture = Catalog.picture(int(g.picture))
@@ -66,16 +36,14 @@ func update_play(old: Dictionary) -> void:
 				waiting = false
 				if not old.is_empty():
 					cue.emit(5 if old.level != g.level else 0)
-			if g.get("lan",false):
-				var hint := "第 %d / 10 关 · 找出不同的图案" % (g.level+1) if g.level < 10 else "十关完成 · 等待好友"
-				message.emit(hint,"答对 +2 分 · 点错扣 1 分 · 最低 0 分")
-			else:
-				message.emit("找出唯一不同的小猫", "点错的位置会显示叉号，可以再试")
+			message.emit("已找到全部不同，等待好友" if g.level == g.total else
+				"第 %d / %d 关 · 找出不同的一个" % [g.level + 1, g.total],
+				"点对 +2 分，点错 −1 分")
 		"kitchen":
 			if not old.is_empty() and old.mistakes != g.mistakes:
 				wrong_until = elapsed + 500
 				cue.emit(0)
-			elif g.filled == g.order.size() or (not old.is_empty() and g.get("lan",false) and old.served[seat] != g.served[seat]):
+			elif not old.is_empty() and old.served[seat] != g.served[seat]:
 				cue.emit(6)
 			_kitchen_hint()
 	if not active:
@@ -84,7 +52,7 @@ func update_play(old: Dictionary) -> void:
 
 
 func _puzzle_hint() -> void:
-	message.emit("再选一块交换位置" if selected >= 0 else "点两块拼图交换位置", "金色角标代表已归位 · 共 9 块")
+	message.emit("再选一块交换位置" if selected >= 0 else "点两块拼图交换位置", "金色角标代表已归位 · 先拼完 9 块获胜")
 
 
 func _preview(value: bool) -> void:
@@ -94,9 +62,8 @@ func _preview(value: bool) -> void:
 
 
 func _kitchen_hint() -> void:
-	var title := "放错了，这一单重来" if wrong_until > elapsed else "照订单从左到右点食材"
-	var order := "第 %d / 8 单" % (g.served[seat]+1) if g.get("lan",false) else "一份汉堡"
-	message.emit(title, "%s · 已放入 %d / %d 份食材" % [order,g.filled,g.order.size()])
+	var title := "第 %d / 8 单 · 从左到右点食材" % (int(g.served[seat]) + 1)
+	message.emit("放错了，这一单重来" if wrong_until > elapsed else title, "先交完 8 单获胜 · 已交 %d 单" % g.served[seat])
 
 
 func tick(ms: int) -> void:
@@ -111,38 +78,11 @@ func tick(ms: int) -> void:
 		queue_redraw()
 
 
-func _can_move(target: int) -> bool:
-	for link in g.links[int(g.positions[seat])]:
-		if int(link) == target:
-			return true
-	return false
-
-
-func _direction(delta: int) -> void:
-	_move(int(g.positions[seat]) + delta)
-
-
-func _move(target: int) -> void:
-	if active and not waiting and _can_move(target):
-		waiting = true
-		played.emit({"index": target})
-
-
 func _gui_input(event: InputEvent) -> void:
-	if not active or not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
-		return
-	var p := local_point(event.position)
-	if event.pressed:
-		pressed_at = p
-		if key != "maze":
-			_tap(p)
-	elif key == "maze":
-		var delta := p - pressed_at
-		if delta.length() >= 24:
-			_direction(int(signf(delta.x)) if absf(delta.x) > absf(delta.y) else 7 * int(signf(delta.y)))
-		elif Rect2(4, 4, 392, 392).has_point(p):
-			_move(floori((p.y - 4) / 56) * 7 + floori((p.x - 4) / 56))
-	accept_event()
+	if active and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_tap(local_point(event.position))
+		accept_event()
 
 
 func _tap(p: Vector2) -> void:
@@ -179,45 +119,9 @@ func _tap(p: Vector2) -> void:
 
 func paint() -> void:
 	match key:
-		"maze": _paint_maze()
 		"puzzle": _paint_puzzle()
 		"odd": _paint_odd()
 		"kitchen": _paint_kitchen()
-
-
-func _center(i: int) -> Vector2:
-	return Vector2(32 + i % 7 * 56, 32 + i / 7 * 56)
-
-
-func _paint_maze() -> void:
-	draw_rect(Rect2(0, 0, 400, 400), Color("#315639"))
-	for i in 49:
-		var pos := _center(i)
-		plate(Rect2(pos - Vector2(28, 28), Vector2(56, 56)), Color("#619349"))
-		draw_rect(Rect2(pos.x - 22, pos.y - 25, 5, 3), Color("#a5c957"))
-		draw_rect(Rect2(pos.x + 15, pos.y + 20, 6, 3), Color("#477940"))
-	for i in 49:
-		var pos := _center(i)
-		draw_rect(Rect2(pos - Vector2(22, 22), Vector2(44, 44)), PATH)
-		for target in g.links[i]:
-			if int(target) > i:
-				draw_line(pos, _center(int(target)), PATH, 44)
-	for index in walked:
-		draw_rect(Rect2(_center(index) - Vector2(4, 4), Vector2(8, 8)), Color("#bb935f"))
-	sprite(10, _center(48), 45)
-	var me := _center(int(g.positions[seat]))
-	var other := _center(int(g.positions[1 - seat]))
-	if me == other:
-		# 双方同格时各占半格，用框标出自己的位置。
-		var offset := Vector2(12, 3) if seat == 0 else Vector2(-12, -3)
-		sprite(9 - seat, other + offset, 23)
-		sprite(8 + seat, me - offset, 25)
-		draw_rect(Rect2(me - offset - Vector2(14, 14), Vector2(28, 28)), Color("#bd5219"), false, 2)
-		return
-	else:
-		sprite(9 - seat, other, 43)
-		sprite(8 + seat, me, 47)
-	draw_rect(Rect2(me - Vector2(24, 24), Vector2(48, 48)), Color("#bd5219"), false, 3)
 
 
 func _paint_puzzle() -> void:
@@ -262,7 +166,7 @@ func _ingredient_rect(i: int) -> Rect2:
 
 func _paint_kitchen() -> void:
 	plate(Rect2(2, 0, 396, 125), CORAL if wrong_until > elapsed else Color("#edc993"))
-	caption("今日订单", Vector2(200, 22), 18, INK)
+	caption("订单  %d / 8" % (int(g.served[seat]) + 1), Vector2(200, 22), 18, INK)
 	var count: int = g.order.size()
 	for i in count:
 		var mid := Vector2(200 + (i - (count - 1) * 0.5) * 75, 78)

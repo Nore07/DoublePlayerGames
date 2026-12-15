@@ -1,140 +1,173 @@
 extends RefCounted
-
+# Each seat only receives the parts of the round visible to that player.
 const Catalog := preload("res://arcade/catalog.gd")
-const Schedule := preload("res://arcade/schedule.gd")
-const Round := preload("res://lan/round.gd")
-const Board := preload("res://lan/gomoku.gd")
-const Races := preload("res://lan/races.gd")
-const Timing := preload("res://lan/timing.gd")
-const Ice := preload("res://lan/ice.gd")
-const Social := preload("res://lan/social.gd")
-# 简单手势不带 op。多阶段玩法只接收自己声明的命令。
-const COMMANDS := {
-	"gomoku":["","place"], "maze":[""], "puzzle":[""], "odd":[""], "kitchen":[""],
-	"rhythm":[""], "jump":["hold","release"], "light":["tap"], "ice":[""],
-	"draw":["ink","clear","guess"], "quiz":["","next"], "chat":["","skip","next"]
-}
+const Game := preload("res://lan/game.gd")
+const Rules := preload("res://lan/rules.gd")
 
-var players: Array
-var pool: Array
-var games: Array
-var party: bool
-var phase := "waiting"
-var ready := [false, false]
+var players := []
+var party := false
+var custom := false
+var pool := []
+var lineup := []
+var index := 0
+var scores := [0, 0]
 var history := []
-var total := [0, 0]
-var starter := 0
-var number := 0
+var ready := []
+var last_seq := [0, 0]
+var round_id := 1
+var version := 1
+var started := false
+var countdown := false
 var remaining := 0
-var round_game: Round
+var fast := true
+var game: Game
 
 
-func _init(id: String, choices: Array, owner: Dictionary) -> void:
-	players = [owner, null]
+func _init(id: String, choices: Array, owner: Dictionary, mode := "fast") -> void:
+	players = [owner.duplicate()]
 	party = id == "party"
-	pool = choices.duplicate() if choices.size() >= 2 else Catalog.FAST.duplicate()
-	games = Schedule.draw_games(pool) if party else [id]
+	fast = party or mode == "fast"
+	custom = not choices.is_empty()
+	pool = choices.duplicate() if custom else Catalog.FAST.duplicate()
+	lineup = pick_five(pool) if party else [id]
+	_new_game()
 
 
-func join(friend: Dictionary) -> void:
-	if phase == "waiting" and players[1] == null:
-		players[1] = friend
+static func pick_five(candidates: Array) -> Array:
+	var result := []
+	while result.size() < 5:
+		var bag := candidates.duplicate()
+		bag.shuffle()
+		if not result.is_empty() and bag[0] == result.back():
+			bag.reverse()
+		result.append_array(bag)
+	return result.slice(0,5)
+
+
+func _new_game() -> void:
+	game = Rules.make(current(), fast)
+	game.start(current(), (round_id-1)%2)
+	last_seq = [0, 0]
+
+
+func join(profile: Dictionary) -> void:
+	if players.size() == 1:
+		players.append(profile.duplicate())
+		version += 1
 
 
 func current() -> String:
-	return games[history.size() - (1 if phase == "result" else 0)]
+	return lineup[index]
 
 
 func stamp() -> String:
-	# 阶段、局号和题号一起校验，避免上一局迟到的准备或输入影响下一局。
-	return "%s/%d/%d" % [phase, number, round_game.step if round_game else 0]
+	return "%d/%d/%d" % [round_id, game.step, int(game.finished)]
 
 
-func act(seat: int, action: Dictionary, expected: String, lag := 0) -> bool:
-	if seat not in [0,1] or players[1] == null or expected != stamp():
-		return false
-	var op: Variant = action.get("op", "")
-	if not op is String:
-		return false
-	if phase in ["waiting","result"]:
-		if op != "ready" or ready[seat]:
-			return false
-		ready[seat] = true
-		if ready[0] and ready[1]:
-			_start()
-		return true
-	if phase != "play":
-		return false
-	if op == "resign":
-		if current() in ["chat","draw"]:
-			round_game.finish(Round.COOP, "本局提前结束")
+func _begin() -> void:
+	if started:
+		if index+1 == lineup.size():
+			index = 0
+			scores = [0,0]
+			history.clear()
+			if party:
+				lineup = pick_five(pool)
 		else:
-			round_game.finish(1-seat, "对局认输")
-	elif op not in COMMANDS[current()] or not round_game.play(seat, action, clampi(lag,0,120)):
+			index += 1
+		round_id += 1
+		_new_game()
+	ready.clear()
+	started = true
+	countdown = current() != "gomoku"
+	remaining = 3000 if countdown else 0
+
+
+func _publish() -> void:
+	version += 1
+	if not party or not game.finished or history.size() > index:
+		return
+	if game.winner != null:
+		scores[game.winner] += 1
+	var result: Variant = null if current() == "gomoku" else game.scores.duplicate()
+	if current() == "maze":
+		result = game.details(0).left
+	history.append({"game_id":current(), "winner":game.winner, "scores":result,
+		"ranked":current() not in Catalog.SHARED, "end_reason":game.end_reason})
+
+
+func act(seat: int, data: Dictionary, lag := 0) -> bool:
+	if players.size() != 2 or seat not in [0, 1] or data.get("round_id") != round_id or not data.get("type") is String:
 		return false
-	_settle()
+	if not started or game.finished:
+		if data.type != "ready" or seat in ready:
+			return false
+		ready.append(seat)
+		if ready.size() == 2:
+			_begin()
+	elif countdown:
+		return false
+	elif current() == "gomoku" and data.get("version") != version:
+		return false
+	elif data.type == "resign":
+		game.finish("resignation")
+		if current() not in Catalog.SHARED:
+			game.winner = 1 - seat
+		if current() == "gomoku":
+			game.offer = null
+	elif current() == "gomoku":
+		if not game.act(seat, data, game.elapsed):
+			return false
+	else:
+		if data.type != "play" or not Game.valid(data.get("seq"), last_seq[seat]+1, 2147483647) or data.get("step") != game.step:
+			return false
+		var elapsed := game.elapsed
+		if current() == "rhythm" or (current() == "light" and game.phase == "go"):
+			elapsed = maxi(0, elapsed - lag*2)
+		if not game.act(seat, data, elapsed):
+			return false
+		last_seq[seat] = data.seq
+	_publish()
 	return true
 
 
-func _start() -> void:
-	if history.size() == games.size():
-		history.clear()
-		total = [0,0]
-		if party:
-			games = Schedule.draw_games(pool)
-	starter = number % 2
-	number += 1
-	ready = [false,false]
-	phase = "countdown"
-	remaining = 3000
-	match current():
-		"gomoku": round_game = Board.new()
-		"maze","puzzle","odd","kitchen": round_game = Races.new()
-		"rhythm","jump","light": round_game = Timing.new()
-		"ice": round_game = Ice.new()
-		"quiz","chat","draw": round_game = Social.new()
-	round_game.start(current(), starter)
-
-
 func tick(delta: int) -> bool:
-	if delta <= 0:
+	if not started or game.finished:
 		return false
-	if phase == "countdown":
-		remaining = maxi(0, remaining - delta)
-		if remaining == 0:
-			phase = "play"
-			return true
-	elif phase == "play" and round_game.tick(delta):
-		_settle()
-		return true
-	return false
+	if countdown:
+		remaining = maxi(0, remaining-delta)
+		if remaining:
+			return false
+		countdown = false
+	elif not game.tick(delta):
+		return false
+	_publish()
+	return true
 
 
-func _settle() -> void:
-	if phase != "play" or round_game.result == Round.PLAYING:
-		return
-	var winner := round_game.result
-	if winner in [0,1]:
-		total[winner] += 1
-	history.append({"game":current(), "winner":winner,
-		"scores":round_game.scores.duplicate(), "summary":round_game.summary})
-	phase = "result"
+func _series() -> Variant:
+	if not party:
+		return null
+	var done := game.finished and index == 4
+	return {"index":index+1, "custom":custom, "total":5, "scores":scores, "done":done, "history":history,
+		"winner":int(scores[1]>scores[0]) if done and scores[0]!=scores[1] else null,
+		"next_game":lineup[index+1] if game.finished and not done else null}
 
 
-func view(seat: int) -> Dictionary:
-	var data := {}
-	if phase == "play" or phase == "result":
-		data = round_game.view(seat)
-		data.scores = round_game.scores
-		data.step = round_game.step
-		data.lan = true
-	var limit := round_game.duration if round_game else 0
-	if current() == "light" and data.get("phase") == "wait":
-		limit = 0
-	var state := {"seat":seat, "players":players, "party":party, "phase":phase,
-		"game":current(), "stamp":stamp(), "number":number, "starter":starter,
-		"index":history.size() + (0 if phase == "result" else 1), "history":history,
-		"ready":ready, "total":total, "remaining":remaining,
-		"ms":round_game.ms if round_game else 0, "duration":limit,
-		"data":data}
-	return state.duplicate(true)
+func view(seat: int, lag := 0) -> Dictionary:
+	var left := remaining if countdown else maxi(0, game.duration-game.elapsed)
+	var packet := {"type":"state", "code":"LAN", "seat":seat, "version":version, "game_id":current(),
+		"players":players.map(func(p): return p.name), "avatars":players.map(func(p): return Rules.FACES[p.icon]),
+		"online":range(players.size()), "ready":ready, "series":_series(), "started":started,
+		"round_id":round_id, "catalog":5, "last_seq":last_seq[seat], "countdown":countdown,
+		"winner":game.winner, "finished":game.finished, "end_reason":game.end_reason, "abandoned":false,
+		"turn_remaining_ms":left if started and not game.finished else 0}
+	if current() == "gomoku":
+		packet.merge(game.details(seat))
+	else:
+		packet.mini = game.view(seat) if started and not countdown else null
+		if current() in ["light", "rhythm"]:
+			packet.latency_ms = lag*2
+			if current() == "light" and game.phase == "wait" and packet.mini:
+				packet.mini.duration_ms = 0
+				packet.turn_remaining_ms = 0
+	return packet.duplicate(true)

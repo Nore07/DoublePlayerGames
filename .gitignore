@@ -37,3 +37,8 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Android 本地网络插件与 Godot 的 Android 模板
+*.aar
+*.class
+/client/android/

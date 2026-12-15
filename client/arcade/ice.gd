@@ -20,11 +20,10 @@ func update_play(old: Dictionary) -> void:
 			cue.emit(2)
 	if g.phase == "replay":
 		message.emit("冰球滑行中", "内圈 3 分 · 中圈 2 分 · 外圈 1 分")
-	elif g.get("lan",false):
-		var role := "轮到你发球" if my_turn() else "等待好友发球"
-		message.emit("第 %d / 6 球 · %s" % [g.shot+1,role],"向下拉，松手发球 · 每人三球 · 超时跳过")
+	elif my_turn():
+		message.emit("第 %d / 6 球 · 轮到你" % (g.shot + 1), "在冰面任意处向下拉，松手发球")
 	else:
-		message.emit("瞄准靶心", "在冰面上向下拉，松手发球 · 单球演示")
+		message.emit("第 %d / 6 球 · 等待好友发球" % (g.shot + 1), "可以撞开旧球，最后按球心所在的环计分")
 
 
 func tick(ms: int) -> void:

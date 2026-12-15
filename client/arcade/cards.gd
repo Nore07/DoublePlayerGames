@@ -2,6 +2,7 @@ extends "res://arcade/playfield.gd"
 
 var mine := -1
 var guess := -1
+var sending := false
 var keyboard_height := 0
 
 
@@ -32,78 +33,60 @@ func tick(ms: int) -> void:
 
 
 func update_play(old: Dictionary) -> void:
-	if g.get("lan",false):
-		_update_pair(old)
-		return
 	var quiz := key == "quiz"
 	var reveal: bool = g.phase == "reveal"
-	%Prompt.text = g.prompt
-	%Questions.visible = quiz and not reveal
-	%Answer.visible = not quiz and not reveal
-	%Reveal.visible = reveal
-	%Skip.visible = not quiz and not reveal
-	%Submit.visible = not reveal
-	%Submit.text = "揭晓答案" if quiz else "查看回答"
-	if reveal:
-		cue.emit(5)
-		%Scroll.scroll_vertical = 0
-		%Answer.clear()
-		if quiz:
-			%Me.text = _answer_line("我", seat)
-			%Friend.text = _answer_line("小兔", 1 - seat)
-		else:
-			%Me.text = "我  ·  " + _answer(g.answers[seat])
-			%Friend.text = "小兔  ·  " + _answer(g.answers[1 - seat])
-	elif quiz:
-		_select_style()
-	message.emit("选择并竞猜" if quiz else "写下回答或跳过", "小兔使用预设答案 · 内容仅在本次预览中显示")
-	_enabled()
-
-
-func _update_pair(old: Dictionary) -> void:
-	var quiz := key == "quiz"
-	var reveal: bool = g.phase == "reveal"
-	var submitted: bool = g.confirmed[seat] if reveal else g.locked[seat]
-	if g.step != old.get("step"):
+	var locked: bool = g.locked[seat]
+	if old.get("step") != g.step:
 		mine = -1
 		guess = -1
-		%Answer.release_focus()
 		%Answer.clear()
+		%Answer.release_focus()
 		%Scroll.scroll_vertical = 0
 		if reveal:
 			cue.emit(5)
+	sending = false
 	%Prompt.text = g.prompt
-	%GuessTitle.text = "猜好友会选"
 	%Questions.visible = quiz and not reveal
-	%Answer.visible = not quiz and not reveal
-	%Answer.editable = active and not submitted
-	%Reveal.visible = reveal
-	%Skip.visible = not quiz and not reveal and not submitted
-	%Submit.visible = true
-	var action := "锁定答案" if quiz else "提交回答"
+	%Answer.visible = not quiz and not reveal and not locked
+	%Reveal.visible = reveal or (not quiz and locked)
+	%Skip.visible = not quiz and not reveal and not locked
+	%Submit.visible = not (quiz and reveal)
+	%Submit.text = "锁定答案" if quiz else "提交回答"
 	if reveal:
-		action = "查看成绩" if g.number == g.total else "下一张"
+		_show_answers(quiz)
+	elif locked:
+		%Submit.text = "已提交，等待好友"
 		if quiz:
-			%Me.text = _answer_line("我",seat)
-			%Friend.text = _answer_line("好友",1-seat)
+			mine = int(g.mine[0])
+			guess = int(g.mine[1])
 		else:
-			%Me.text = "我  ·  " + _answer(g.answers[seat])
-			%Friend.text = "好友  ·  " + _answer(g.answers[1-seat])
-	elif quiz:
+			%Me.text = "我  ·  " + _answer(g.mine)
+			%Friend.text = "好友还在思考…"
+	elif g.locked[1-seat]:
+		%Submit.text = "锁定并揭晓"
+	if quiz:
 		_select_style()
-	elif submitted and g.get("mine") == null:
-		%Answer.placeholder_text = "已跳过"
-	else:
-		%Answer.placeholder_text = "在这里写下你的回答"
-	%Submit.text = "等待好友" if submitted else action
-	var subject := "一起揭晓" if reveal else ("选择并竞猜" if quiz else "说说你的想法")
-	var tip := "双方提交后，一起查看回答" if not quiz else "先选自己的答案，再猜好友的选择"
+	var title := "第 %d / %d " % [g.number, g.total] + ("题" if quiz else "张")
+	var bottom := "猜中好友的选择得 1 分" if quiz else "双方提交才会公开，也可以跳过"
 	if reveal:
-		tip = "双方确认后继续"
-	elif submitted:
-		tip = "已提交，等待好友作答" if not quiz else "已锁定，等待好友或倒计时结束"
-	message.emit("%d / %d  ·  %s" % [g.number,g.total,subject],tip)
+		bottom = "稍后自动翻页" if quiz else "两人都确认后继续"
+	elif g.locked[1-seat]:
+		bottom = "好友已经提交，正在等你"
+	message.emit(title, bottom)
 	_enabled()
+
+
+func _show_answers(quiz: bool) -> void:
+	var other := 1 - seat
+	if quiz:
+		%Me.text = _answer_line("我", seat)
+		%Friend.text = _answer_line("好友", other)
+	else:
+		%Me.text = "我  ·  " + _answer(g.answers[seat])
+		%Friend.text = "好友  ·  " + _answer(g.answers[other])
+		%Submit.text = "结束聊天" if g.number == g.total else "翻下一张"
+		if g.confirmed[seat]:
+			%Submit.text = "等待好友确认"
 
 
 func _answer(value: Variant) -> String:
@@ -111,12 +94,14 @@ func _answer(value: Variant) -> String:
 
 
 func _answer_line(title: String, who: int) -> String:
-	if g.answers[who] == null:
-		return title + "未作答"
 	var other := 1 - who
+	if g.answers[who] == null:
+		return title + "没有提交"
 	var answer: String = g.choices[int(g.answers[who])]
 	var prediction: String = g.choices[int(g.guesses[who])]
 	var result := "猜中 +1" if g.guesses[who] == g.answers[other] else "未猜中"
+	if g.answers[other] == null:
+		result = "对方未答"
 	return "%s选了「%s」\n猜对方选「%s」 · %s" % [title, answer, prediction, result]
 
 
@@ -136,32 +121,32 @@ func _select_style() -> void:
 		var b: Button = [%GuessA, %GuessB][i]
 		a.text = g.choices[i]
 		b.text = g.choices[i]
-		var selected := &"ArcadeStart"
+		var selected := &"ActiveTab" if g.locked[seat] else &"ArcadeStart"
 		a.theme_type_variation = selected if i == mine else &"ArcadeTab"
 		b.theme_type_variation = selected if i == guess else &"ArcadeTab"
-		a.disabled = not active or (g.get("lan",false) and g.locked[seat])
+		a.disabled = not active or g.locked[seat]
 		b.disabled = a.disabled
 
 
 func _enabled() -> void:
-	if g.get("lan",false):
-		if g.phase == "reveal":
-			%Submit.disabled = not active or g.confirmed[seat]
-			return
-		if g.locked[seat]:
-			%Submit.disabled = true
-			%Skip.disabled = true
-			return
-	var filled: bool = mine >= 0 and guess >= 0 if key == "quiz" else not %Answer.text.strip_edges().is_empty()
-	%Submit.disabled = not active or not filled
-	%Skip.disabled = not active
+	if g.is_empty():
+		return
+	var enabled := active and not sending
+	%Skip.disabled = not enabled
+	if g.phase == "reveal":
+		enabled = enabled and key == "chat" and not g.confirmed[seat]
+	elif key == "quiz":
+		enabled = enabled and not g.locked[seat] and mine >= 0 and guess >= 0
+	else:
+		enabled = enabled and not g.locked[seat] and not %Answer.text.strip_edges().is_empty()
+	%Submit.disabled = not enabled
 
 
 func _submit() -> void:
 	if %Submit.disabled:
 		return
-	if g.get("lan",false) and g.phase == "reveal":
-		_post({"op":"next"})
+	if g.phase == "reveal":
+		_post({"op": "next"})
 	elif key == "quiz":
 		_post({"answer": mine, "guess": guess})
 	else:
@@ -169,8 +154,9 @@ func _submit() -> void:
 
 
 func _post(data: Dictionary) -> void:
-	if active:
-		%Answer.release_focus()
-		%Submit.disabled = true
-		%Skip.disabled = true
-		played.emit(data)
+	if sending or not active:
+		return
+	%Answer.release_focus()
+	sending = true
+	_enabled()
+	played.emit(data)

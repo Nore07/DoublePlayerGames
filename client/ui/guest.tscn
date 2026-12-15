@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="1_woyo1"]
+[ext_resource type="PackedScene" path="res://ui/arcade_background.tscn" id="2_i2kq1"]
+[ext_resource type="Script" path="res://lan/banner.gd" id="banner"]
+
+[node name="NicknameForm" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_woyo1")
+
+[node name="ArcadeBackground" parent="." instance=ExtResource("2_i2kq1")]
+layout_mode = 1
+anchors_preset = 15
+
+[node name="SafeMargins" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="Stack" type="VBoxContainer" parent="SafeMargins"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="SafeMargins/Stack"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="SafeMargins/Stack/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="FormCenter" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+alignment = 1
+
+[node name="FormGroup" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/FormCenter"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Banner" type="Control" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 116)
+mouse_filter = 2
+script = ExtResource("banner")
+
+[node name="Heading" type="Label" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcadeTitle"
+text = "游客登录"
+horizontal_alignment = 1
+
+[node name="Intro" type="Label" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "两台手机连同一个 Wi-Fi 或热点"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="AuthCard" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+size_flags_horizontal = 3
+
+[node name="Fields" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup/AuthCard"]
+layout_mode = 2
+
+[node name="FormTitle" type="Label" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup/AuthCard/Fields"]
+layout_mode = 2
+theme_type_variation = &"ArcadeHeading"
+text = "游戏昵称"
+autowrap_mode = 3
+
+[node name="Nickname" type="LineEdit" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup/AuthCard/Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 51)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "游戏昵称（支持中文）"
+max_length = 24
+clear_button_enabled = true
+accessibility_name = "游戏昵称"
+
+[node name="Help" type="Label" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup/AuthCard/Fields"]
+layout_mode = 2
+text = "1 至 10 个字，可用中文、字母、数字、_ 和 -"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.69, 0.84, 0.74, 1)
+autowrap_mode = 3
+
+[node name="Submit" type="Button" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup/AuthCard/Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 61)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "进入游戏盒"
+
+[node name="Local" type="Label" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "资料只存本机，搜房和对局时会分享昵称与头像"
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
+
+[node name="Back" type="Button" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "关于与许可"
+
+[node name="Notice" type="Label" parent="SafeMargins/Stack/Scroll/Content/FormCenter/FormGroup"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3

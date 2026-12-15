@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="1_iir7p"]
+[ext_resource type="PackedScene" path="res://ui/plain_background.tscn" id="2_616ox"]
+[ext_resource type="Texture2D" path="res://art/pixel/gomoku-icon.png" id="3_gomoku_icon"]
+[ext_resource type="AudioStream" path="res://art/pixel/countdown.wav" id="4_countdown"]
+[ext_resource type="Script" path="res://board.gd" id="5_746fy"]
+
+[node name="GomokuMatch" type="Control" unique_id=1136373859]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_iir7p")
+
+[node name="PlainBackground" parent="." unique_id=1507869873 instance=ExtResource("2_616ox")]
+layout_mode = 1
+anchors_preset = 15
+
+[node name="TurnWarning" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("4_countdown")
+volume_db = -10.0
+
+[node name="SafeMargins" type="MarginContainer" parent="." unique_id=1380580337]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="Stack" type="VBoxContainer" parent="SafeMargins" unique_id=1402501230]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="SafeMargins/Stack" unique_id=1105553284]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="SafeMargins/Stack/Scroll" unique_id=1094124546]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Header" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=1149796855]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="SafeMargins/Stack/Scroll/Content/Header" unique_id=1377633799]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "‹ 返回"
+
+[node name="GameBadge" type="TextureRect" parent="SafeMargins/Stack/Scroll/Content/Header"]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_gomoku_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="SafeMargins/Stack/Scroll/Content/Header" unique_id=1602806539]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcadeHeading"
+size_flags_horizontal = 3
+text = "五子棋 · 正常"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Players" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=1720141828]
+layout_mode = 2
+
+[node name="PlayerOne" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content/Players" unique_id=776303494]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Fields" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne" unique_id=837516830]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Identity" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields" unique_id=265939616]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayerOneAvatar" type="TextureRect" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields/Identity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(23, 23)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerOneRole" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields/Identity" unique_id=1829714982]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 14
+text = "黑棋"
+
+[node name="PlayerOneName" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields/Identity" unique_id=1646923941]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "玩家一（你）"
+text_overrun_behavior = 3
+
+[node name="PlayerOnePresence" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields" unique_id=1980412494]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+theme_override_font_sizes/font_size = 14
+text = "在线 · 读秒 3"
+
+[node name="PlayerTwo" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content/Players" unique_id=1835975710]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Fields" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo" unique_id=673339112]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Identity" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields" unique_id=593896266]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayerTwoAvatar" type="TextureRect" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields/Identity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(23, 23)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerTwoRole" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields/Identity" unique_id=1039499820]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 14
+text = "白棋"
+
+[node name="PlayerTwoName" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields/Identity" unique_id=55052971]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "玩家二"
+text_overrun_behavior = 3
+
+[node name="PlayerTwoPresence" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields" unique_id=602899671]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+theme_override_font_sizes/font_size = 14
+text = "在线 · 读秒 3"
+
+[node name="TurnPlate" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="TurnInfo" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/TurnPlate"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
+
+[node name="Status" type="Label" parent="SafeMargins/Stack/Scroll/Content/TurnPlate/TurnInfo" unique_id=896691821]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "轮到你落子"
+text_overrun_behavior = 3
+
+[node name="TurnCue" type="Label" parent="SafeMargins/Stack/Scroll/Content/TurnPlate/TurnInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "本手剩余"
+
+[node name="TurnTimer" type="Label" parent="SafeMargins/Stack/Scroll/Content/TurnPlate/TurnInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcadeTimer"
+text = "00:20"
+
+[node name="BoardFrame" type="AspectRatioContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=1663657040]
+custom_minimum_size = Vector2(0, 400)
+layout_mode = 2
+stretch_mode = 2
+
+[node name="Board" type="Control" parent="SafeMargins/Stack/Scroll/Content/BoardFrame" unique_id=978485637]
+unique_name_in_owner = true
+layout_mode = 2
+texture_filter = 1
+script = ExtResource("5_746fy")
+
+[node name="MatchControls" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=1076882486]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Undo" type="Button" parent="SafeMargins/Stack/Scroll/Content/MatchControls" unique_id=1692849312]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "悔棋"
+
+[node name="Draw" type="Button" parent="SafeMargins/Stack/Scroll/Content/MatchControls" unique_id=1673025932]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "求和"
+
+[node name="Resign" type="Button" parent="SafeMargins/Stack/Scroll/Content/MatchControls" unique_id=109017480]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "投降"
+
+[node name="Action" type="Button" parent="SafeMargins/Stack/Scroll/Content" unique_id=1195331362]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+text = "再来一局"
+
+[node name="Notice" type="Label" parent="SafeMargins/Stack/Scroll/Content" unique_id=294968144]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3

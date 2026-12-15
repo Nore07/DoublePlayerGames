@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/party_theme.tres" id="1_0v856"]
+[ext_resource type="PackedScene" path="res://ui/plain_background.tscn" id="2_3k37b"]
+
+[node name="FriendRoom" type="Control" unique_id=226018043]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_0v856")
+
+[node name="PlainBackground" parent="." unique_id=1273207363 instance=ExtResource("2_3k37b")]
+layout_mode = 1
+anchors_preset = 15
+
+[node name="SafeMargins" type="MarginContainer" parent="." unique_id=768514597]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="Stack" type="VBoxContainer" parent="SafeMargins" unique_id=1054229366]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="SafeMargins/Stack" unique_id=1795286288]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="SafeMargins/Stack/Scroll" unique_id=224862684]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Header" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=907859852]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="SafeMargins/Stack/Scroll/Content/Header" unique_id=487433244]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "‹ 返回"
+
+[node name="Heading" type="Label" parent="SafeMargins/Stack/Scroll/Content/Header" unique_id=2118710387]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcadeHeading"
+size_flags_horizontal = 3
+text = "局域网房间"
+autowrap_mode = 3
+
+[node name="RoomCard" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=541601096]
+layout_mode = 2
+theme_type_variation = &"FeaturePanel"
+
+[node name="Fields" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/RoomCard" unique_id=2019676575]
+layout_mode = 2
+
+[node name="Game" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields"]
+layout_mode = 2
+
+[node name="GameIcon" type="TextureRect" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields/Game"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GameTitle" type="Label" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields/Game"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ArcadeHeading"
+text = "双人游乐桌"
+vertical_alignment = 1
+
+[node name="CodeCaption" type="Label" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields" unique_id=1969488306]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+theme_override_font_sizes/font_size = 16
+text = "房主 IP"
+autowrap_mode = 3
+
+[node name="RoomCode" type="Label" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields" unique_id=1361292293]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ArcadeCode"
+text = "等待连接"
+autowrap_mode = 3
+
+[node name="RoomMode" type="Label" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields" unique_id=54848425]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7529412, 0.8392157, 0.6588235, 1)
+theme_override_font_sizes/font_size = 16
+text = "正在同步对局模式…"
+autowrap_mode = 3
+
+[node name="AddressActions" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NextAddress" type="Button" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields/AddressActions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "切换 IP"
+
+[node name="CopyCode" type="Button" parent="SafeMargins/Stack/Scroll/Content/RoomCard/Fields/AddressActions" unique_id=1269772167]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeTab"
+text = "复制房主 IP"
+
+[node name="Players" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content" unique_id=101881533]
+layout_mode = 2
+
+[node name="PlayerOne" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content/Players" unique_id=773097107]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Fields" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne" unique_id=544227606]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Identity" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields" unique_id=332473293]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayerOneAvatar" type="TextureRect" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields/Identity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerOneRole" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields/Identity" unique_id=1604993807]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 14
+text = "黑棋"
+
+[node name="PlayerOnePresence" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields/Identity" unique_id=1689356882]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="PlayerOneName" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerOne/Fields" unique_id=2030114969]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "等待加入"
+autowrap_mode = 3
+
+[node name="PlayerTwo" type="PanelContainer" parent="SafeMargins/Stack/Scroll/Content/Players" unique_id=1994020849]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Fields" type="VBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo" unique_id=2035496565]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Identity" type="HBoxContainer" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields" unique_id=962366297]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayerTwoAvatar" type="TextureRect" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields/Identity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerTwoRole" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields/Identity" unique_id=95438299]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 14
+text = "白棋"
+
+[node name="PlayerTwoPresence" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields/Identity" unique_id=1166357566]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="PlayerTwoName" type="Label" parent="SafeMargins/Stack/Scroll/Content/Players/PlayerTwo/Fields" unique_id=1548531087]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9411765, 0.9137255, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "等待加入"
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="SafeMargins/Stack/Scroll/Content" unique_id=1517666600]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7019608, 0.7686275, 0.6823529, 1)
+theme_override_font_sizes/font_size = 20
+text = "正在连接房间…"
+autowrap_mode = 3
+
+[node name="Action" type="Button" parent="SafeMargins/Stack/Scroll/Content" unique_id=2108324125]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ArcadeStart"
+disabled = true
+text = "准备"
+
+[node name="Notice" type="Label" parent="SafeMargins/Stack/Scroll/Content" unique_id=885469087]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9568627, 0.7411765, 0.4431373, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3

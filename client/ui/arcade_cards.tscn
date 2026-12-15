@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://arcade/tap_button.gd" id="tap"]
 [ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://arcade/cards.gd" id="script"]
 
@@ -60,7 +61,7 @@ vertical_alignment = 1
 [node name="Questions" type="VBoxContainer" parent="Scroll/Content/Card/CardBody"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="MineTitle" type="Label" parent="Scroll/Content/Card/CardBody/Questions"]
 unique_name_in_owner = true
@@ -71,12 +72,13 @@ theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
 
 [node name="Mine" type="HBoxContainer" parent="Scroll/Content/Card/CardBody/Questions"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="MineA" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Mine"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 58)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "春天"
@@ -84,9 +86,10 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 17
 
 [node name="MineB" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Mine"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 58)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "秋天"
@@ -96,18 +99,19 @@ theme_override_font_sizes/font_size = 17
 [node name="GuessTitle" type="Label" parent="Scroll/Content/Card/CardBody/Questions"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "猜小兔会选"
+text = "猜好友会选"
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
 
 [node name="Guess" type="HBoxContainer" parent="Scroll/Content/Card/CardBody/Questions"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="GuessA" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Guess"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 58)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "春天"
@@ -115,9 +119,10 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 17
 
 [node name="GuessB" type="Button" parent="Scroll/Content/Card/CardBody/Questions/Guess"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 58)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "秋天"
@@ -128,7 +133,7 @@ theme_override_font_sizes/font_size = 17
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 58)
 placeholder_text = "在这里写下你的回答"
 max_length = 80
 clear_button_enabled = true
@@ -151,17 +156,19 @@ autowrap_mode = 3
 [node name="Friend" type="Label" parent="Scroll/Content/Card/CardBody/Reveal"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "小兔的回答"
+text = "好友的回答"
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
 [node name="Actions" type="HBoxContainer" parent="Scroll/Content"]
 layout_mode = 2
+theme_override_constants/separation = 22
 
 [node name="Skip" type="Button" parent="Scroll/Content/Actions"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 55)
+custom_minimum_size = Vector2(96, 60)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
 text = "跳过"
@@ -169,9 +176,10 @@ visible = false
 size_flags_horizontal = 0
 
 [node name="Submit" type="Button" parent="Scroll/Content/Actions"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 55)
+custom_minimum_size = Vector2(0, 60)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeStart"
 text = "锁定答案"

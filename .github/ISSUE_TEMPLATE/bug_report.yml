@@ -11,7 +11,7 @@ body:
     attributes:
       label: 运行环境
       description: 两端系统、APK 版本或 Godot 版本及提交号。界面问题请附窗口尺寸。
-      placeholder: Android 14 与 Android 15，局域网版 0.1.0-beta.1
+      placeholder: Android 14 与 Android 15，统一版 1.5.0 的游客局域网模式
     validations:
       required: true
   - type: input

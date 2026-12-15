@@ -1,11 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://arcade/tap_button.gd" id="tap"]
 [ext_resource type="Theme" path="res://ui/party_theme.tres" id="theme"]
 [ext_resource type="PackedScene" path="res://ui/arcade_background.tscn" id="bg"]
-[ext_resource type="Script" path="res://arcade/preview.gd" id="script"]
+[ext_resource type="Script" path="res://arcade/match.gd" id="script"]
 [ext_resource type="Texture2D" path="res://art/pixel/gomoku-icon.png" id="badge"]
 
-[node name="ArcadePreview" type="Control"]
+[node name="ArcadeMatch" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,13 +40,14 @@ theme_override_constants/separation = 9
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Back" type="Button" parent="SafeMargins/Stack/Header"]
+[node name="Resign" type="Button" parent="SafeMargins/Stack/Header"]
+script = ExtResource("tap")
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 48)
 mouse_default_cursor_shape = 2
 theme_type_variation = &"ArcadeTab"
-text = "‹ 返回"
+text = "认输"
 size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 16
 
@@ -67,13 +69,97 @@ theme_type_variation = &"ArcadeHeading"
 size_flags_horizontal = 3
 vertical_alignment = 1
 
-[node name="Series" type="Label" parent="SafeMargins/Stack/Header"]
+[node name="Timer" type="Label" parent="SafeMargins/Stack/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "离线展示"
-theme_override_font_sizes/font_size = 16
+text = "00:40"
+theme_type_variation = &"ArcadeTimer"
+horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.98, 0.79, 0.47, 1)
+
+[node name="Series" type="Label" parent="SafeMargins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "第 1 / 5 局   ·   派对积分  0 比 0"
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.74, 0.84, 0.68, 1)
+
+[node name="Scores" type="HBoxContainer" parent="SafeMargins/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="One" type="PanelContainer" parent="SafeMargins/Stack/Scores"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+size_flags_horizontal = 3
+
+[node name="Content" type="HBoxContainer" parent="SafeMargins/Stack/Scores/One"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="RoleOne" type="TextureRect" parent="SafeMargins/Stack/Scores/One/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(36, 36)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="NameOne" type="Label" parent="SafeMargins/Stack/Scores/One/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "我"
+theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="ScoreOne" type="Label" parent="SafeMargins/Stack/Scores/One/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_type_variation = &"ArcadeTimer"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Two" type="PanelContainer" parent="SafeMargins/Stack/Scores"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+size_flags_horizontal = 3
+
+[node name="Content" type="HBoxContainer" parent="SafeMargins/Stack/Scores/Two"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="RoleTwo" type="TextureRect" parent="SafeMargins/Stack/Scores/Two/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(36, 36)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 4
+
+[node name="NameTwo" type="Label" parent="SafeMargins/Stack/Scores/Two/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "好友"
+theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="ScoreTwo" type="Label" parent="SafeMargins/Stack/Scores/Two/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+theme_type_variation = &"ArcadeTimer"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Hint" type="Label" parent="SafeMargins/Stack"]
 unique_name_in_owner = true
@@ -92,10 +178,47 @@ size_flags_vertical = 3
 custom_minimum_size = Vector2(0, 260)
 mouse_filter = 1
 
+[node name="Countdown" type="VBoxContainer" parent="SafeMargins/Stack/Arena"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="Poster" type="TextureRect" parent="SafeMargins/Stack/Arena/Countdown"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("badge")
+texture_filter = 2
+
+[node name="Number" type="Label" parent="SafeMargins/Stack/Arena/Countdown"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "3"
+theme_type_variation = &"ArcadeCode"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 72
+
+[node name="Rules" type="Label" parent="SafeMargins/Stack/Arena/Countdown"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "准备好了吗？"
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Controls" type="VBoxContainer" parent="SafeMargins/Stack"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 11
 
 [node name="Footer" type="Label" parent="SafeMargins/Stack"]
 unique_name_in_owner = true
@@ -107,24 +230,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Navigation" type="HBoxContainer" parent="SafeMargins/Stack"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Reset" type="Button" parent="SafeMargins/Stack/Navigation"]
+[node name="Notice" type="Label" parent="SafeMargins/Stack"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
-mouse_default_cursor_shape = 2
-theme_type_variation = &"ArcadeTab"
-text = "重新体验"
-size_flags_horizontal = 3
-
-[node name="Next" type="Button" parent="SafeMargins/Stack/Navigation"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 54)
-mouse_default_cursor_shape = 2
-theme_type_variation = &"ArcadeStart"
-text = "下一款 ›"
-size_flags_horizontal = 3
+text = ""
+theme_override_font_sizes/font_size = 16
+visible = false
+theme_override_colors/font_color = Color(0.98, 0.79, 0.47, 1)
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1

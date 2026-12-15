@@ -31,12 +31,16 @@ var _clock := 0
 var _last_packet := 0
 var _last_ping := 0
 var _started := 0
-var _arrival := 0
+var _stamp := ""
 var _retry_at := 0
 var _expires := 0
 var _seq := 0
 var _input_count := 0
 var _input_start := 0
+
+
+func _ready() -> void:
+	_clock = Time.get_ticks_msec()
 
 
 func _process(_delta: float) -> void:
@@ -47,7 +51,11 @@ func _exit_tree() -> void:
 	stop()
 
 
-func create(id: String, choices: Array, player: Dictionary) -> Error:
+func create(id: String, choices: Array, player: Dictionary, mode := "fast") -> Error:
+	if mode not in ["fast","normal"] or (not choices.is_empty() and (id!="party" or choices.size()<2)):
+		return ERR_INVALID_PARAMETER
+	if not local_test and Discovery.addresses().is_empty():
+		return ERR_UNAVAILABLE
 	if not Wire.valid_profile(player) or (id != "party" and id not in Catalog.GAMES):
 		return ERR_INVALID_PARAMETER
 	var unique := {}
@@ -66,7 +74,7 @@ func create(id: String, choices: Array, player: Dictionary) -> Error:
 		return err
 	peer.peer_connected.connect(_arrived)
 	peer.peer_disconnected.connect(_departed)
-	room = Room.new(id,choices,player)
+	room = Room.new(id,choices,player,mode)
 	status = "waiting"
 	discovery_ok = beacon.share(port+1,id,player,local_test) == OK
 	_publish()
@@ -74,7 +82,7 @@ func create(id: String, choices: Array, player: Dictionary) -> Error:
 
 
 func connect_to(ip: String, player: Dictionary) -> Error:
-	if not Discovery.local_ip(ip) or not Wire.valid_profile(player):
+	if not Discovery.allowed(ip,local_test) or not Wire.valid_profile(player):
 		return ERR_INVALID_PARAMETER
 	stop()
 	address = ip
@@ -90,6 +98,8 @@ func connect_to(ip: String, player: Dictionary) -> Error:
 
 
 func _dial() -> Error:
+	if not Discovery.allowed(address,local_test):
+		return ERR_UNAVAILABLE
 	peer = ENetMultiplayerPeer.new()
 	if local_test:
 		peer.set_bind_ip(Discovery.LOOPBACK)
@@ -104,7 +114,7 @@ func _dial() -> Error:
 
 func _arrived(id: int) -> void:
 	var ip := peer.get_peer(id).get_remote_address().trim_prefix("::ffff:")
-	if _remote or _pending or not Discovery.local_ip(ip):
+	if _remote or _pending or not Discovery.allowed(ip,local_test):
 		peer.disconnect_peer(id)
 		return
 	_pending = id
@@ -135,9 +145,15 @@ func _accept(id: int, msg: Dictionary) -> void:
 	if msg.get("token") != _token:
 		_reject(id,"房间已被占用或已结束")
 		return
+	if not _token.is_empty() and msg.profile != room.players[1]:
+		_reject(id,"座位信息不匹配")
+		return
 	if _token.is_empty():
 		_token = Crypto.new().generate_random_bytes(24).hex_encode()
 		room.join(msg.profile)
+	else:
+		# 重连后的首帧必须重新校准倒计时，即使暂停时没有人行动。
+		room.version += 1
 	_pending = 0
 	_remote = id
 	_last_packet = _clock
@@ -158,34 +174,41 @@ func _reject(id: int, reason: String) -> void:
 	peer.disconnect_peer(id)
 
 
-func _publish(line: Array = []) -> void:
+func _publish(ink: Array = []) -> void:
 	state = room.view(0)
-	_arrival = _clock
+	_stamp = room.stamp()
 	if status == "online":
-		if line.is_empty():
-			_send(_remote,{"type":"state","state":room.view(1),"lag":lag})
+		if ink.is_empty():
+			_send(_remote,{"type":"state","state":room.view(1,lag),"lag":lag,"stamp":_stamp})
 		else:
-			_send(_remote,{"type":"ink","stamp":state.stamp,"line":line})
+			_send(_remote,{"type":"ink","stamp":_stamp,"line":ink,"version":room.version,
+				"seq":room.last_seq[1],"left":state.turn_remaining_ms})
 	updated.emit()
 
 
-func send(action: Dictionary) -> void:
+func send(action: Dictionary) -> bool:
 	if status != "online" or state.is_empty():
-		return
+		return false
 	if hosting:
-		_apply(0,action,state.stamp)
+		var normalized := Wire.decode(Wire.encode(action),Wire.MAX_INPUT)
+		if normalized.is_empty():
+			return false
+		_apply(0,normalized,_stamp)
 	else:
 		_seq += 1
-		_send(1,{"type":"input","seq":_seq,"stamp":state.stamp,"action":action})
+		_send(1,{"type":"input","seq":_seq,"stamp":_stamp,"action":action})
+	return true
 
 
 func _apply(seat: int, action: Dictionary, stamp: String) -> void:
-	if not room.act(seat,action,stamp,lag if seat == 1 else 0):
+	if stamp != room.stamp() or not room.act(seat,action,lag if seat == 1 else 0):
 		if seat == 1:
-			_send(_remote,{"type":"state","state":room.view(1),"lag":lag})
+			_send(_remote,{"type":"state","state":room.view(1,lag),"lag":lag,"stamp":room.stamp()})
+		else:
+			updated.emit()
 		return
-	if room.current() == "draw" and room.phase == "play" and action.get("op") == "ink":
-		_publish([action.color] + action.points)
+	if room.current() == "draw" and action.get("op") == "ink" and action.get("type") == "play":
+		_publish(room.game.lines.back())
 	else:
 		_publish()
 
@@ -210,18 +233,18 @@ func _receive(id: int, message: Dictionary) -> void:
 				# 收到完整状态前仍冻结输入。
 		return
 	if not hosting and kind == "state" and not _token.is_empty():
-		if not Wire.valid_state(message.get("state")) or not message.get("lag") is int:
+		if not Wire.valid_state(message.get("state")) or not message.get("lag") is int or not message.get("stamp") is String:
 			_end("收到不兼容的房间数据")
 			return
-		if not state.is_empty() and state.phase == "play" and message.state.phase == "play" \
-				and (state.game != message.state.game or state.number != message.state.number):
+		if not state.is_empty() and (message.state.version < state.version or
+				(message.state.round_id == state.round_id and state.game_id != message.state.game_id)):
 			_end("房间对局不一致，请重新加入")
 			return
+		_stamp = message.stamp
 		lag = clampi(message.lag,0,120)
 		_expires = 0
 		status = "online"
 		state = message.state
-		_arrival = _clock
 		_last_packet = _clock
 		updated.emit()
 		return
@@ -243,10 +266,17 @@ func _receive(id: int, message: Dictionary) -> void:
 			_apply(1,message.action,message.stamp)
 	elif kind == "ping" and message.get("at") is int:
 		_send(1,{"type":"pong","at":message.at})
-	elif kind == "ink" and state.game == "draw" and state.phase == "play" and message.get("stamp") == state.stamp:
-		if Wire.valid_line(message.get("line")) and state.data.lines.size() < 400:
-			state.data.lines.append(message.line)
-			updated.emit()
+	elif kind == "ink" and state.game_id == "draw" and state.mini is Dictionary and state.mini.phase == "play":
+		if message.get("stamp") != _stamp or not Wire.valid_line(message.get("line")) or state.mini.lines.size()>=400 \
+				or message.get("version") != state.version+1 or not message.get("seq") is int or not message.get("left") is int:
+			_end("画布已不同步，请重新开房")
+			return
+		state = state.duplicate(true)
+		state.mini.lines.append(message.line)
+		state.version = message.version
+		state.last_seq = message.seq
+		state.turn_remaining_ms = clampi(message.left,0,40000)
+		updated.emit()
 
 
 func pump(now: int) -> void:
@@ -309,19 +339,19 @@ func pump(now: int) -> void:
 func _pause() -> void:
 	if status != "online":
 		return
-	# 保存最后一帧，重连后由房主覆盖双方状态。
-	if not state.is_empty():
-		state.ms = elapsed()
-		state.remaining = countdown()
 	status = "paused"
 	_expires = _clock + GRACE
 	if hosting:
+		room.version += 1
+		state = room.view(0)
 		if _remote:
 			var old := _remote
 			_remote = 0
 			peer.disconnect_peer(old,true)
 	else:
 		_reset_dial()
+		state = state.duplicate()
+	state.online = [state.seat]
 	updated.emit()
 
 
@@ -330,16 +360,6 @@ func _reset_dial() -> void:
 		peer.close()
 	peer = null
 	_retry_at = _clock+750
-
-
-func elapsed() -> int:
-	var extra := (_clock - _arrival + (0 if hosting else lag)) if status == "online" else 0
-	return int(state.get("ms",0)) + extra
-
-
-func countdown() -> int:
-	var extra := _clock - _arrival if status == "online" else 0
-	return maxi(0,int(state.get("remaining",0))-extra)
 
 
 func seconds_left() -> int:
@@ -355,6 +375,9 @@ func _end(reason: String) -> void:
 # 等可靠消息被对端确认再关闭。直接 close 会让对端先收到断开事件并丢弃离房消息。
 static func _drain(connection: ENetMultiplayerPeer, id: int, tree: SceneTree) -> void:
 	var endpoint := connection.get_peer(id)
+	if not endpoint:
+		connection.close()
+		return
 	endpoint.peer_disconnect_later()
 	connection.host.flush()
 	var until := Time.get_ticks_msec()+650
@@ -382,6 +405,9 @@ func stop(notify := true) -> void:
 	status = "idle"
 	hosting = false
 	state = {}
+	profile = {}
+	address = ""
+	_stamp = ""
 	_token = ""
 	_pending = 0
 	_remote = 0

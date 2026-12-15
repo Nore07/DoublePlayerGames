@@ -3,97 +3,115 @@ extends "res://arcade/playfield.gd"
 const INKS := [Color("#362c31"), Color("#e75140"), Color("#3674c6"), Color("#269858"), Color("#efab30")]
 var brush := 0
 var drawing := false
-var flushed_at := 0
 var points: Array = []
+var unsynced: Array = []
+var received := 0
 var palette: Array[Button] = []
+var next_flush := 0
+var locked := false
+var reset: Button
+var confirm_until := 0
 
 
 func update_play(old: Dictionary) -> void:
-	if g.get("lan",false):
-		if not active:
-			drawing = false
-			points.clear()
-		if old.get("step") != g.step or not active:
-			_reset_actions()
-		var title := "第 %d / 4 题 · " % g.number
-		if g.phase == "reveal":
-			var status := "猜对了！" if g.guess == g.answer else ("时间到" if g.guess.is_empty() else "猜的是「%s」" % g.guess)
-			message.emit(title + status,"答案是「%s」" % g.answer)
-		elif seat == g.artist:
-			message.emit(title + "请画「%s」" % g.answer,"你是画手 · 好友能实时看到你的画")
+	var artist := int(g.artist) == seat
+	var reveal: bool = g.phase == "reveal"
+	if old.get("step") != g.step or not active:
+		drawing = false
+		points.clear()
+		unsynced.clear()
+		received = 0
+		locked = false
+		reset = null
+		confirm_until = 0
+		clear_actions()
+		palette.clear()
+	if g.lines.size() > received:
+		unsynced = unsynced.slice(mini(unsynced.size(), g.lines.size() - received))
+	received = g.lines.size()
+	if controls.get_child_count() == 0 and active and not reveal:
+		if artist:
+			_artist_actions()
 		else:
-			message.emit(title + "猜猜好友画了什么","只能猜一次 · 点下方词语作答")
-		return
-	if palette.is_empty():
-		_artist_actions()
-	message.emit("画笔示例 · 请画「%s」" % g.answer, "选择下方颜色，在方格纸上拖动绘画")
-
-
-func _reset_actions() -> void:
-	drawing = false
-	points.clear()
-	palette.clear()
-	flushed_at = 0
-	for child in controls.get_children():
-		controls.remove_child(child)
-		child.queue_free()
-	if g.phase == "reveal":
-		cue.emit(6 if g.guess == g.answer else 1)
-	elif g.artist == seat:
-		_artist_actions()
+			_guess_actions()
+	if reset:
+		reset.disabled = g.lines.is_empty() and unsynced.is_empty()
+	var title := "第 %d / 4 题 · " % g.number
+	if reveal:
+		title += "猜对啦！" if g.guess == g.answer else "谜底是 " + str(g.answer)
+	elif artist:
+		title += "请画「%s」" % g.answer
 	else:
-		for y in 2:
-			var line := row()
-			for x in 3:
-				var i := y*3+x
-				button(line, g.words[i], false, 54).pressed.connect(_guess.bind(i))
-
-
-func _guess(index: int) -> void:
-	if active and g.phase == "play" and seat != g.artist:
-		for line in controls.get_children():
-			for item in line.get_children():
-				item.disabled = true
-		played.emit({"op":"guess","index":index})
-
-
-func tick(ms: int) -> void:
-	super.tick(ms)
-	if active and drawing and g.get("lan",false) and ms - flushed_at >= 80:
-		_flush(true)
-		flushed_at = ms
+		title += "看图猜词，只有一次机会"
+	message.emit(title, "共同猜中 %d 题 · 每题交换角色" % g.scores[seat])
 
 
 func _artist_actions() -> void:
 	var colors := row()
 	for index in INKS.size():
-		var item := button(colors, "●", false, 54)
+		var item := button(colors, "●", false, 60)
 		item.add_theme_font_size_override("font_size", 29)
 		for style in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 			item.add_theme_color_override(style, INKS[index])
 		item.pressed.connect(_choose_brush.bind(index))
 		palette.append(item)
 	_choose_brush(brush)
-	button(colors, "清空", false, 54).pressed.connect(func():
+	reset = button(row(), "清空画布", false, 56)
+	reset.pressed.connect(_request_clear)
+
+
+func _request_clear() -> void:
+	if not active or drawing or (g.lines.is_empty() and unsynced.is_empty()):
+		return
+	if confirm_until == 0 or elapsed > confirm_until:
+		confirm_until = elapsed + 2400
+		reset.text = "再按一次清空画布"
+		reset.theme_type_variation = &"ArcadeStart"
+	elif elapsed >= confirm_until - 2150:
+		_cancel_clear()
 		points.clear()
-		drawing = false
-		played.emit({"op": "clear"}))
+		unsynced.clear()
+		played.emit({"op": "clear"})
+
+
+func _cancel_clear() -> void:
+	confirm_until = 0
+	if reset:
+		reset.text = "清空画布"
+		reset.theme_type_variation = &"ArcadeTab"
 
 
 func _choose_brush(index: int) -> void:
+	_cancel_clear()
 	brush = index
 	for i in palette.size():
 		palette[i].theme_type_variation = &"ArcadeStart" if i == index else &"ArcadeTab"
 
 
+func _guess_actions() -> void:
+	for r in 2:
+		var answers := row()
+		for c in 3:
+			var i := r * 3 + c
+			button(answers, g.words[i], false, 58).pressed.connect(_guess.bind(i))
+
+
+func _guess(i: int) -> void:
+	if not locked and active:
+		locked = true
+		played.emit({"op": "guess", "index": i})
+
+
 func _gui_input(event: InputEvent) -> void:
-	if not active or (g.get("lan",false) and (g.artist != seat or g.phase != "play")):
+	if not active or int(g.artist) != seat or g.phase != "play":
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			if not surface().has_point(event.position):
 				return
+			_cancel_clear()
 			drawing = true
+			next_flush = elapsed + 80
 			_point(event.position)
 		elif drawing:
 			_point(event.position)
@@ -119,14 +137,23 @@ func _point(position: Vector2) -> void:
 func _flush(more: bool) -> void:
 	if points.is_empty() or (more and points.size() < 4):
 		return
-	if g.lines.size() >= 400:
+	if received + unsynced.size() >= 400:
 		message.emit("画布已满，请清空后继续", "画笔已达到本题上限")
 		points.clear()
 		drawing = false
 		return
-	var segment := points
+	unsynced.append([brush] + points)
+	played.emit({"op": "ink", "color": brush, "points": points})
 	points = [points[-2], points[-1]] if more else []
-	played.emit({"op": "ink", "color": brush, "points": segment})
+	next_flush = elapsed + 80
+
+
+func tick(ms: int) -> void:
+	super.tick(ms)
+	if confirm_until and elapsed > confirm_until:
+		_cancel_clear()
+	if drawing and elapsed >= next_flush:
+		_flush(true)
 
 
 func _stroke(color: int, line: Array, start: int) -> void:
@@ -146,5 +173,7 @@ func paint() -> void:
 		for j in range(20, 400, 20):
 			draw_rect(Rect2(i, j, 2, 2), Color("#e2d7c0"))
 	for line in g.lines:
+		_stroke(int(line[0]), line, 1)
+	for line in unsynced:
 		_stroke(int(line[0]), line, 1)
 	_stroke(brush, points, 0)
